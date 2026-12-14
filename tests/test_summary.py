@@ -86,3 +86,46 @@ class SummaryTests(unittest.TestCase):
         md = (self.folder / "summary.md").read_text(encoding="utf-8")
         self.assertIn("有效吞吐、开销比例与停等空闲占比", md)
         self.assertIn("goodput.svg", md)
+
+    def test_incomplete_group_leaves_overhead_ratio_blank_and_renders_dash(self):
+        r_new = self.row(mode="reliable", success=False, complete=False, seconds=0.43)
+        r_new.update(
+            scenario="extreme_loss100_retry3",
+            file_bytes=8192,
+            sent_bytes=336,
+            ack_bytes=0,
+            total_wire_bytes=336,
+            overhead_ratio="",
+        )
+        r_legacy = dict(r_new, case="extreme_loss100_retry3_legacy", overhead_ratio=-0.958984375)
+        groups = self.summarize_rows([r_new, r_legacy])
+        self.assertEqual(groups[0]["total_wire_bytes_mean"], 336)
+        self.assertEqual(groups[0]["overhead_ratio_mean"], "")
+        md = (self.folder / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("| 336 | — |", md)
+        self.assertNotIn("-95.90%", md)
+
+    def test_mixed_complete_and_incomplete_group_averages_complete_overhead_only(self):
+        r_ok = self.row(mode="reliable", success=True, complete=True, seconds=1.0)
+        r_ok.update(
+            file_bytes=1000,
+            sent_bytes=1100,
+            ack_bytes=100,
+            total_wire_bytes=1200,
+            overhead_ratio=0.2,
+        )
+        r_fail = self.row(mode="reliable", success=False, complete=False, seconds=0.4)
+        r_fail.update(
+            case="reliable_2",
+            file_bytes=1000,
+            sent_bytes=100,
+            ack_bytes=0,
+            total_wire_bytes=100,
+            overhead_ratio="",
+        )
+        groups = self.summarize_rows([r_ok, r_fail])
+        self.assertEqual(groups[0]["complete_rate"], 0.5)
+        self.assertEqual(groups[0]["total_wire_bytes_mean"], 650.0)
+        self.assertAlmostEqual(groups[0]["overhead_ratio_mean"], 0.2)
+        md = (self.folder / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("20.00%", md)

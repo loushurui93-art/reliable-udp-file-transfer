@@ -104,11 +104,16 @@ def summarize(folder):
              else _safe_float(r, "sent_bytes") + _safe_float(r, "ack_bytes"))
             for r in entries
         ]
-        overhead_ratios = [
-            (_safe_float(r, "overhead_ratio") if "overhead_ratio" in r and r["overhead_ratio"] != ""
-             else ((wb - float(r["file_bytes"])) / float(r["file_bytes"]) if float(r["file_bytes"]) > 0 else 0.0))
-            for r, wb in zip(entries, wire_bytes)
-        ]
+        overhead_ratios = []
+        for r, wb in zip(entries, wire_bytes):
+            if r["file_complete"] != "True":
+                continue
+            if "overhead_ratio" in r:
+                if r["overhead_ratio"] != "":
+                    overhead_ratios.append(float(r["overhead_ratio"]))
+            else:
+                file_bytes = float(r["file_bytes"])
+                overhead_ratios.append((wb - file_bytes) / file_bytes if file_bytes > 0 else 0.0)
         rtt_vals = [float(r["rtt_mean_seconds"]) * 1000.0 for r in entries
                     if r.get("rtt_samples") not in ("", None, "0") and _safe_float(r, "rtt_samples") > 0]
         goodput_success = statistics.mean(float(r["goodput_bytes_per_second"]) for r in successful) if successful else ""
@@ -128,7 +133,7 @@ def summarize(folder):
                            ack_wait_seconds_mean=statistics.mean(float(r["ack_wait_seconds"]) for r in entries),
                            ack_wait_ratio_mean=statistics.mean(ack_wait_ratios),
                            total_wire_bytes_mean=statistics.mean(wire_bytes),
-                           overhead_ratio_mean=statistics.mean(overhead_ratios),
+                           overhead_ratio_mean=statistics.mean(overhead_ratios) if overhead_ratios else "",
                            rtt_mean_ms=statistics.mean(rtt_vals) if rtt_vals else "",
                            goodput_success_mean=goodput_success,
                            goodput_kibps_mean=(goodput_success / 1024.0) if goodput_success != "" else 0.0))
@@ -174,16 +179,17 @@ def summarize(folder):
               "|---|---|---:|---:|---:|---:|---:|"]
     for row in groups:
         gp = f"{row['goodput_kibps_mean']:.2f}" if row["goodput_success_mean"] != "" else "—"
+        overhead_text = f"{row['overhead_ratio_mean']:.2%}" if row["overhead_ratio_mean"] != "" else "—"
         rtt_text = f"{row['rtt_mean_ms']:.2f}" if row["rtt_mean_ms"] != "" else "—"
         lines.append(f"| {row['scenario']} | {row['mode']} | {gp} | "
-                     f"{row['total_wire_bytes_mean']:.0f} | {row['overhead_ratio_mean']:.2%} | "
+                     f"{row['total_wire_bytes_mean']:.0f} | {overhead_text} | "
                      f"{row['ack_wait_ratio_mean']:.1%} | {rtt_text} |")
     lines += ["", "## 口径", "", "- 文件完整与流程成功分别统计：最终 ACK 全丢时，文件可能完整但发送流程失败。",
               "- `success_seconds_mean/min/max` 只含流程成功轮次；没有成功轮次时留空。",
               "- `failure_seconds_mean/min/max` 单独统计失败停止时间；逐轮耗时与原因见 [failures.csv](failures.csv)。",
               "- 重传次数、重传字节和 ACK 等待时间均保存均值、最小值与最大值。",
               "- 观测时长包括失败轮次，不能把失败的裸 UDP 耗时当作完整传输性能。",
-              "- 总应用层字节包括首包/重传的 24 字节应用层头、负载以及接收端返回的 ACK 报文，不含 UDP/IP 头；额外流量开销比 = (总应用层字节 - 文件字节) / 文件字节。",
+              "- 总应用层字节包括首包/重传的 24 字节应用层头、负载以及接收端返回的 ACK 报文，不含 UDP/IP 头；额外流量开销比 = (总应用层字节 - 文件字节) / 文件字节，仅统计文件完整交付的轮次（未完成轮次留空，整组无完整交付时记为 `—`）。",
               "- 相同种子固定代理的随机决策流，但协议发送次数不同，逐包故障不必相同；操作系统调度也会影响时延。",
               "- raw.csv 是逐轮原始指标；每轮目录的 JSONL 保存实际收发、注入故障、超时与写入事件。", "",
               "## 图表", "", "![文件完整率](completeness.svg)", "", "![观测时长](duration.svg)", "",

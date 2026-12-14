@@ -100,7 +100,8 @@ def run_case(source, folder, mode="reliable", forward=None, backward=None, seed=
         error = "接收文件未通过长度、MD5或逐字节检查"
     ack_bytes = stats.get("ack_bytes", 0)
     total_wire_bytes = sent["sent_bytes"] + ack_bytes
-    overhead_bytes = total_wire_bytes - size
+    overhead_bytes = total_wire_bytes - size if file_complete else None
+    overhead_ratio = (overhead_bytes / size if size > 0 else 0.0) if file_complete else None
     result = dict(mode=mode, seed=seed, file_bytes=size, block_size=block_size,
                   rto_mode=("adaptive" if adaptive_rto else "fixed") if mode == "reliable" else "none",
                   rto_seconds=rto,
@@ -121,7 +122,7 @@ def run_case(source, folder, mode="reliable", forward=None, backward=None, seed=
                                   if sent["elapsed_seconds"] > 0 else 0.0),
                   total_wire_bytes=total_wire_bytes,
                   overhead_bytes=overhead_bytes,
-                  overhead_ratio=overhead_bytes / size if size > 0 else 0.0,
+                  overhead_ratio=overhead_ratio,
                   rtt_samples=sent.get("rtt_samples", 0),
                   rtt_mean_seconds=sent.get("rtt_mean_seconds", 0.0),
                   rtt_min_seconds=sent.get("rtt_min_seconds", 0.0),
