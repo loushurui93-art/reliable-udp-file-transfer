@@ -1,5 +1,7 @@
 """独立进程测试双机入口；本机复测不能冒充实际Wi-Fi测量。"""
 import csv
+from contextlib import redirect_stdout
+import io
 import json
 import os
 from pathlib import Path
@@ -229,6 +231,51 @@ class LanTests(unittest.TestCase):
             with self.subTest(status=status), patch.object(sys, "argv", ["lan.py", "diagnose", "--host", "127.0.0.1"]):
                 with patch("lan.diagnose_client", return_value={"status": status}):
                     self.assertEqual(main(), code)
+
+    def test_defense_probe_gate_all_statuses(self):
+        server, port = self.start_server(once=False)
+        for status, received, echoed in [("partial", 2, 1), ("no_echo", 3, 0),
+                                         ("no_delivery", 0, 0), ("ok", 3, 3)]:
+            with self.subTest(status=status):
+                folder = self.root / status
+                info = dict(status=status, sent_probes=3, received_probes=received,
+                            echo_replies=echoed, rtt_ms=[1.0] * echoed, message=status, note="")
+                args = ["lan.py", "send", "--host", "127.0.0.1", "--port", str(port),
+                        "--require-probe", "--mode", "reliable", "--repeats", "1", "--out", str(folder)]
+                console = io.StringIO()
+                with patch.object(sys, "argv", args), patch("lan.probe_udp", return_value=info), redirect_stdout(console):
+                    self.assertEqual(main(), 0 if status == "ok" else 1)
+                self.assertIn(f"对端收到 {received}/3，本端回显 {echoed}/3", console.getvalue())
+                self.assertEqual((folder / "raw.csv").exists(), status == "ok")
+                if status != "ok":
+                    self.assertIn(f"diagnose --host 127.0.0.1 --port {port}", console.getvalue())
+                    self.assertFalse(list((self.root / "receiver").glob("*/case-*")))
+                    self.assertFalse(list(folder.glob("reliable-*")))
+
+    def test_alternating_rto_same_snapshot_and_shareable_rows(self):
+        server, port = self.start_server()
+        folder, rows = run_client("127.0.0.1", port=port, mode="reliable", alternate_rto=True,
+                                  repeats=4, size=2048, require_probe=True, label="PRIVATE",
+                                  out=self.root / "alternating")
+        server.communicate(timeout=5)
+        self.assertEqual([r["rto_mode"] for r in rows], ["fixed", "adaptive"] * 2)
+        self.assertEqual(len({r["source_md5"] for r in rows}), 1)
+        self.assertTrue(all(r["success"] for r in rows))
+        with (folder / "summary.csv").open(encoding="utf-8-sig", newline="") as stream:
+            self.assertEqual([(r["mode"], r["rounds"]) for r in csv.DictReader(stream)],
+                             [("fixed", "2"), ("adaptive", "2")])
+        shared = (folder / "share.csv").read_bytes()
+        self.assertEqual(shared, next((self.root / "receiver").glob("*/share.csv")).read_bytes())
+        for value in (b"127.0.0.1", b"PRIVATE", b"error", b"receiver_ip"):
+            self.assertNotIn(value, shared)
+        for options in (dict(mode="both", repeats=2), dict(mode="reliable", repeats=3),
+                        dict(mode="reliable", repeats=2, adaptive_rto=True)):
+            with self.assertRaisesRegex(ValueError, "交替复测"):
+                run_client("127.0.0.1", alternate_rto=True, **options)
+        with self.assertRaisesRegex(ValueError, "min_rto"):
+            run_client("127.0.0.1", mode="reliable", alternate_rto=True, repeats=2,
+                       min_rto=1, max_rto=0.5, out=self.root / "invalid")
+        self.assertFalse((self.root / "invalid").exists())
 
     def test_lan_save_summary_separates_success_and_failure_and_draws_svg(self):
         out_dir = self.root / "lan-sum"
