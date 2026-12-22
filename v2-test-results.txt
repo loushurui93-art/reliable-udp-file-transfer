@@ -1,39 +1,40 @@
+test_demo_evidence_timeline_highlights_retransmission_and_dedup (test_cli.CliTests.test_demo_evidence_timeline_highlights_retransmission_and_dedup) ... ok
 test_three_process_transfer (test_cli.CliTests.test_three_process_transfer) ... ok
 test_both_modes_two_rounds_in_independent_processes (test_lan.LanTests.test_both_modes_two_rounds_in_independent_processes) ... ok
 test_control_disconnect_releases_udp_receiver (test_lan.LanTests.test_control_disconnect_releases_udp_receiver) ... ok
 test_diagnose_exit_codes (test_lan.LanTests.test_diagnose_exit_codes) ... ok
-test_empty_file_in_both_modes (test_lan.LanTests.test_empty_file_in_both_modes) ... 正在连接 127.0.0.1:61777；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-yq4ruvfa\sender
+test_empty_file_in_both_modes (test_lan.LanTests.test_empty_file_in_both_modes) ... 正在连接 127.0.0.1:49730；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-fsxii6u2\sender
 提示：当前是本机回环自检，不能作为真实Wi-Fi测试结果。
-UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.35 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
-第1/1轮 raw，UDP目标 127.0.0.1:51003……
+UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.13 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
+第1/1轮 raw，UDP目标 127.0.0.1:64593……
   完整=True，流程成功=True，重传=0次；MD5 d41d8cd98f00b204e9800998ecf8427e / d41d8cd98f00b204e9800998ecf8427e
-第1/1轮 reliable，UDP目标 127.0.0.1:51004……
+第1/1轮 reliable，UDP目标 127.0.0.1:64594……
   完整=True，流程成功=True，重传=0次；MD5 d41d8cd98f00b204e9800998ecf8427e / d41d8cd98f00b204e9800998ecf8427e
-实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-yq4ruvfa\sender
+实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-fsxii6u2\sender
 打开 summary.md 查看汇总，raw.csv 查看逐轮数据。
 ok
-test_final_ack_loss_is_not_hidden_by_tcp_result (test_lan.LanTests.test_final_ack_loss_is_not_hidden_by_tcp_result) ... 正在连接 127.0.0.1:61797；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-vuxaa3os\sender
+test_final_ack_loss_is_not_hidden_by_tcp_result (test_lan.LanTests.test_final_ack_loss_is_not_hidden_by_tcp_result) ... 正在连接 127.0.0.1:64286；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-6f_wzrrv\sender
 提示：当前是本机回环自检，不能作为真实Wi-Fi测试结果。
-UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.44 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
-第1/1轮 reliable，UDP目标 127.0.0.1:51009……
+UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.08 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
+第1/1轮 reliable，UDP目标 127.0.0.1:50403……
   完整=True，流程成功=False，重传=2次；MD5 f756671ffbf07bcb3c4e097dd2a773ac / f756671ffbf07bcb3c4e097dd2a773ac
-实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-vuxaa3os\sender
+实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-6f_wzrrv\sender
 打开 summary.md 查看汇总，raw.csv 查看逐轮数据。
 ok
 test_invalid_input_does_not_create_output (test_lan.LanTests.test_invalid_input_does_not_create_output) ... ok
 test_lan_save_summary_separates_success_and_failure_and_draws_svg (test_lan.LanTests.test_lan_save_summary_separates_success_and_failure_and_draws_svg) ... ok
-test_partial_probe_warns_and_strict_mode_stops_before_transfer (test_lan.LanTests.test_partial_probe_warns_and_strict_mode_stops_before_transfer) ... 正在连接 127.0.0.1:50225；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-xfhromao\sender-partial
+test_partial_probe_warns_and_strict_mode_stops_before_transfer (test_lan.LanTests.test_partial_probe_warns_and_strict_mode_stops_before_transfer) ... 正在连接 127.0.0.1:64288；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-h5yyl22f\sender-partial
 提示：当前是本机回环自检，不能作为真实Wi-Fi测试结果。
-UDP 预检警告：对端收到 1/3，本端回显 1/3，RTT 均值 0.64 ms。部分探测未在时限内完成往返，建议复测。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
+UDP 预检警告：对端收到 1/3，本端回显 1/3，RTT 均值 0.27 ms。部分探测未在时限内完成往返，建议复测。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
 ok
 test_probe_delivered_but_no_echo (test_lan.LanTests.test_probe_delivered_but_no_echo) ... ok
 test_receiver_accepts_another_batch_without_restart (test_lan.LanTests.test_receiver_accepts_another_batch_without_restart) ... {
   "tcp_connected": true,
   "receiver_ip": "127.0.0.1",
-  "control_port": 50245,
+  "control_port": 64292,
   "status": "no_echo",
   "message": "对端已收到探测包，本端未及时收到回显，请检查回程或时延",
-  "udp_port": 50851,
+  "udp_port": 50409,
   "sent_probes": 3,
   "received_probes": 3,
   "echo_replies": 0,
@@ -41,35 +42,35 @@ test_receiver_accepts_another_batch_without_restart (test_lan.LanTests.test_rece
   "rtt_ms": [],
   "note": "仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计"
 }
-正在连接 127.0.0.1:50254；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-chiea_0p\sender-1
+正在连接 127.0.0.1:64294；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-lv6fbun2\sender-1
 提示：当前是本机回环自检，不能作为真实Wi-Fi测试结果。
-UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.41 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
-第1/1轮 raw，UDP目标 127.0.0.1:53251……
+UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.11 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
+第1/1轮 raw，UDP目标 127.0.0.1:50413……
   完整=True，流程成功=True，重传=0次；MD5 9fe0f7244a7da1d3f5b3d21f9b1e1ea8 / 9fe0f7244a7da1d3f5b3d21f9b1e1ea8
-实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-chiea_0p\sender-1
+实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-lv6fbun2\sender-1
 打开 summary.md 查看汇总，raw.csv 查看逐轮数据。
-正在连接 127.0.0.1:50254；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-chiea_0p\sender-2
+正在连接 127.0.0.1:64294；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-lv6fbun2\sender-2
 提示：当前是本机回环自检，不能作为真实Wi-Fi测试结果。
-UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.44 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
-第1/1轮 raw，UDP目标 127.0.0.1:52853……
+UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.09 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
+第1/1轮 raw，UDP目标 127.0.0.1:50417……
   完整=True，流程成功=True，重传=0次；MD5 9fe0f7244a7da1d3f5b3d21f9b1e1ea8 / 9fe0f7244a7da1d3f5b3d21f9b1e1ea8
-实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-chiea_0p\sender-2
+实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-lv6fbun2\sender-2
 打开 summary.md 查看汇总，raw.csv 查看逐轮数据。
 ok
-test_tcp_audit_does_not_repair_raw_udp_loss (test_lan.LanTests.test_tcp_audit_does_not_repair_raw_udp_loss) ... 正在连接 127.0.0.1:60566；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-v0yo8zxq\sender
+test_tcp_audit_does_not_repair_raw_udp_loss (test_lan.LanTests.test_tcp_audit_does_not_repair_raw_udp_loss) ... 正在连接 127.0.0.1:51623；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-9t9aa3ya\sender
 提示：当前是本机回环自检，不能作为真实Wi-Fi测试结果。
-UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.45 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
-第1/1轮 raw，UDP目标 127.0.0.1:52859……
+UDP 预检通过：对端收到 3/3，本端回显 3/3，RTT 均值 0.10 ms。全部往返成功。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
+第1/1轮 raw，UDP目标 127.0.0.1:62624……
   完整=False，流程成功=False，重传=0次；MD5 f756671ffbf07bcb3c4e097dd2a773ac / bfd4156b47c30066744b491769b8fb9b
-实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-v0yo8zxq\sender
+实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-9t9aa3ya\sender
 打开 summary.md 查看汇总，raw.csv 查看逐轮数据。
 ok
-test_udp_probe_blocked_records_diagnostic_in_environment (test_lan.LanTests.test_udp_probe_blocked_records_diagnostic_in_environment) ... 正在连接 127.0.0.1:60578；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-hsrpzu4s\sender-blocked
+test_udp_probe_blocked_records_diagnostic_in_environment (test_lan.LanTests.test_udp_probe_blocked_records_diagnostic_in_environment) ... 正在连接 127.0.0.1:51625；结果将保存到 C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-kfn2nttp\sender-blocked
 提示：当前是本机回环自检，不能作为真实Wi-Fi测试结果。
 UDP 预检警告：对端收到 0/3，本端回显 0/3，RTT 均值 —。对端未收到探测包，请检查网络、UDP 入站权限或客户端隔离。仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计。
-第1/1轮 raw，UDP目标 127.0.0.1:55285……
+第1/1轮 raw，UDP目标 127.0.0.1:62629……
   完整=True，流程成功=True，重传=0次；MD5 c5bd75e77343352583d9b3cedc66e3b0 / c5bd75e77343352583d9b3cedc66e3b0
-实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-hsrpzu4s\sender-blocked
+实验完成：C:\Users\LSR\Downloads\弱网可靠文件传输项目\tests\rft-test-lan-kfn2nttp\sender-blocked
 打开 summary.md 查看汇总，raw.csv 查看逐轮数据。
 ok
 test_udp_probe_diagnose_does_not_create_case_rows (test_lan.LanTests.test_udp_probe_diagnose_does_not_create_case_rows) ... ok
@@ -102,24 +103,24 @@ test_rtt_sampling_karn_rule_and_adaptive_rto (test_transfer.TransferTests.test_r
 test_windows_connection_reset_does_not_abort_transfer (test_transfer.TransferTests.test_windows_connection_reset_does_not_abort_transfer) ... ok
 
 ----------------------------------------------------------------------
-Ran 41 tests in 63.435s
+Ran 42 tests in 25.665s
 
 OK
 {
   "tcp_connected": true,
   "receiver_ip": "127.0.0.1",
-  "control_port": 60288,
+  "control_port": 51630,
   "status": "ok",
   "message": "全部往返成功",
-  "udp_port": 55289,
+  "udp_port": 62631,
   "sent_probes": 3,
   "received_probes": 3,
   "echo_replies": 3,
   "udp_reachable": true,
   "rtt_ms": [
-    0.73,
-    0.31,
-    0.44
+    0.66,
+    0.06,
+    0.05
   ],
   "note": "仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计"
 }

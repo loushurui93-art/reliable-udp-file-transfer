@@ -49,6 +49,33 @@ class CliTests(unittest.TestCase):
                         process.terminate()
                     process.communicate(timeout=5)
 
+    def test_demo_evidence_timeline_highlights_retransmission_and_dedup(self):
+        import demo
+        from experiment import make_file, run_case
+        from protocol import ACK, DATA
+
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory(prefix="rft-test-demo-", dir=root / "tests") as temp:
+            temp = Path(temp)
+            source = temp / "source.bin"
+            make_file(source, 2048)
+
+            def fault(direction, packet, occurrence):
+                if direction == "b" and packet.kind == ACK and packet.block == 2 and occurrence == 1:
+                    return {"drop": True}
+                if direction == "f" and packet.kind == DATA and packet.block == 2 and occurrence == 2:
+                    return {"drop": True}
+
+            folder = temp / "reliable"
+            result = run_case(source, folder, mode="reliable", rto=0.05, retries=8, fault=fault)
+            self.assertTrue(result["success"])
+            evidence = demo.format_retransmission_evidence(folder)
+            self.assertIn("块 2", evidence)
+            self.assertIn("重传", evidence)
+            self.assertIn("写盘 1 次", evidence)
+            self.assertIn("去重补发 ACK 1 次", evidence)
+            self.assertIn("Karn", evidence)
+
 
 if __name__ == "__main__":
     unittest.main()

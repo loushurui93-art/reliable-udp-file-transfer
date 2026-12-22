@@ -66,7 +66,7 @@ python --version
 python demo.py
 ```
 
-Windows 也可双击 `运行演示.cmd`。演示使用8 KiB固定二进制文件，数据方向丢包30%、ACK方向丢包10%。程序将显示两种方案的文件校验结果、耗时和重传次数，并把接收文件、日志、统计表和四张图保存到 `results/demo-日期时间/`。
+Windows 也可双击 `运行演示.cmd`（会自动按 `.venv` → `py -3` → `python` 查找 Python 3.10+ 解释器）。演示默认使用 8 KiB 固定二进制文件，数据方向丢包 30%、ACK 方向丢包 10%。程序将显示两种方案的文件校验结果、耗时和重传次数，并在终端自动摘录一条单块重传与接收去重日志时间线，同时把接收文件、日志、统计表和五张图（含有效吞吐 `goodput.svg`）保存到 `results/demo-日期时间/`。也可附加 `--adaptive-rto` 演示自适应 RTO。
 
 演示的重传超时为100 ms，便于快速观察；正式实验为报告中约定的500 ms。请不要把两种配置的数据混在一起。
 
@@ -152,23 +152,27 @@ python experiment.py --suite full --out results/my-full-run
 
 ## 结果在哪里
 
-本次完整矩阵的初步实测保存在 `results/20261009-full/`，可直接阅读[结果汇总](results/20261009-full/summary.md)。采集期间还运行过项目自检，因此这批数据用于开发验证；期末性能定稿前应在稳定负载下按同一配置复跑。
+最新 **v2 三批归档实验（共 254 轮）** 位于：
 
-复核版本的独立完整复跑保存在 `results/20261009-review/`，见[复核结果汇总](results/20261009-review/summary.md)。该次采集未同时运行项目测试；其他系统负载没有做专门隔离。两批记录独立保留，不混合求均值。
+- `results/20261210-full-v2/`：v2 完整 11 条件矩阵（110 轮，修复 Windows 定时精度过冲后重跑），见[结果汇总](results/20261210-full-v2/summary.md)。
+- `results/20261210-rto-compare/`：4 种 RTO 策略对照（72 轮：`rto_100ms` / `rto_500ms` / `rto_1000ms` / `adaptive_rto`），见[结果汇总](results/20261210-rto-compare/summary.md)。
+- `results/20261210-boundary/`：文件大小边界、`512B/1024B` 分块利用率与极限失败实验（72 轮），见[结果汇总](results/20261210-boundary/summary.md)。
 
-- `environment.json`：Python与系统版本、文件大小、超时、轮数、源文件MD5等；新实验还记录Python源码SHA-256。
-- `raw.csv`：每轮指标，包含失败轮次、两个方向的实际故障数量。
-- `summary.csv`、`summary.md`：按条件和方案汇总，成功耗时与失败轮次分开。
-- `completeness.svg`、`duration.svg`、`retries.svg`、`ack-wait.svg`：浏览器可打开的矢量图。
-- `failures.csv`：新汇总生成的失败轮次、停止时间和原因；成功/失败耗时的均值及范围分开保存。
-- 每轮目录：`result.json`、接收文件、代理事件及发送/接收事件日志；最初开发数据的裸UDP组仅有代理日志。
+历史基线数据独立保留、不与 v2 混合求均值：`results/20261009-full/`（[汇总](results/20261009-full/summary.md)）和 `results/20261009-review/`（[汇总](results/20261009-review/summary.md)）。
+
+- `environment.json`：Python 与系统版本、文件大小、超时、轮数、源文件 MD5 及运行时 Python 源码 SHA-256。
+- `raw.csv`：每轮指标，包含失败轮次、两个方向的实际故障数量（未完整交付轮次的 `overhead_bytes` / `overhead_ratio` 留空）。
+- `summary.csv`、`summary.md`：按条件和方案汇总，成功耗时与失败轮次分开；整组无完整交付时额外流量开销比记为 `—`。
+- `completeness.svg`、`duration.svg`、`goodput.svg`、`retries.svg`、`ack-wait.svg`：浏览器可打开的矢量图。
+- `failures.csv`：失败轮次、停止时间和原因；成功/失败耗时的均值及范围分开保存。
+- 每轮目录：`result.json`、接收文件、代理事件及发送/接收事件日志；最初开发数据的裸 UDP 组仅有代理日志。
 
 `file_complete`表示文件长度、MD5和逐字节比较均通过；`success`还要求发送流程成功和代理排空。最终ACK全部丢失时，可能出现“文件完整=True、流程成功=False”，属于需要如实记录的结果。
 
 重新从已有数据生成汇总和图表：
 
 ```powershell
-python summarize.py results/20261009-review
+python summarize.py results/20261210-full-v2
 ```
 
 **阅读耗时图时先看完整率。** 裸 UDP 在丢包时很快结束，并不表示完整文件传得更快。`success_seconds_mean` 仅统计成功轮次；耗时图明确标为“观测时长”，包括失败轮次。详细定义见 `docs/协议与实验说明.md`。
@@ -177,14 +181,14 @@ python summarize.py results/20261009-review
 
 | 文件 | 内容 | 对应分工 |
 |---|---|---|
-| `protocol.py`、`sender.py` | 报文、校验和、发送端停等与重传 | 李锦业 |
-| `receiver.py` | 顺序写入、重复确认、最终校验 | 廖士文 |
-| `channel.py` | 双向丢包、损坏、延迟队列与日志 | 孟柏含 |
-| `raw_udp.py`、`experiment.py`、`summarize.py` | 对照、批量实验、指标与图表 | 娄书睿 |
-| `tests/test_transfer.py` | 单元测试与真实UDP端到端测试 | 全组交叉检查 |
+| `protocol.py`、`sender.py` | 报文、校验和、发送端停等、Karn 采样与自适应 RTO | 李锦业 |
+| `receiver.py`、`tftp.py` | 顺序写入、重复确认、终态联动、最终校验与可选 RFC 1350 TFTP 扩展 | 廖士文 |
+| `channel.py`、`lan.py` | 双向故障注入、定时精度优化、双机工具与 UDP 预检诊断 | 孟柏含 |
+| `raw_udp.py`、`experiment.py`、`summarize.py`、`demo.py` | 裸 UDP 对照、批量实验、指标/口径修正、图表与现场演示 | 娄书睿 |
+| `tests/test_*.py`（5 个文件、42 项） | 协议、传输、统计口径、双机预检、TFTP 与 CLI 独立进程测试 | 全组交叉检查 |
 
-这些是开题报告中的拟定职责，不代表成员已经独立完成了相应模块。建议每位成员先运行并读懂自己负责的模块，再进行修改和讲解。
+注：上述分工对应本组模块职责与答辩准备范围，最终报告须结合各成员实际提交、复现与修改记录填写。
 
 ## 当前范围
 
-已实现必做的停等可靠传输（含可选 RFC 6298 自适应 RTO + 指数退避 + Karn 采样）、双向弱网模拟（精确到毫秒级定时调度）、裸 UDP 对照、自动测试（36 项通过）和吞吐/开销统计，并增加可信局域网内的双机对照与 UDP 预检诊断入口，以及可选扩展 RFC 1350 TFTP 模块（`tftp.py`）。未实现滑动窗口、GUI、断点续传和加密。本程序面向课程实验，不提供身份认证、多用户并发或公网拥塞控制。
+已实现必做的停等可靠传输（含可选 RFC 6298 自适应 RTO + 指数退避 + Karn 采样）、双向弱网模拟（消除 Windows 15.6 ms 时钟滴答过冲）、裸 UDP 对照、自动测试（42 项通过，见 `v2-test-results.txt`）、吞吐/开销统计（未完整交付轮次留空、整组显示 `—`），并增加可信局域网内的双机对照与 UDP 预检诊断入口（支持 `--require-probe` 严格模式），以及可选扩展 RFC 1350 TFTP 模块（`tftp.py`）。未实现滑动窗口、GUI、断点续传和加密。本程序面向课程实验，不提供身份认证、多用户并发或公网拥塞控制。
