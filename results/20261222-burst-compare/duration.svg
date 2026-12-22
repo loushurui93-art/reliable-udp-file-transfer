@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="491" viewBox="0 0 1120 491">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,Microsoft YaHei,sans-serif" fill="#172033">
+<text x="20" y="30" font-size="20">每轮观测时长（含失败轮次，浅色为完整率 0%）</text>
+<rect x="830" y="15" width="14" height="14" fill="#cc7137"/>
+<text x="850" y="28" font-size="13">裸 UDP</text>
+<rect x="965" y="15" width="14" height="14" fill="#2868a9"/>
+<text x="985" y="28" font-size="13">可靠协议</text>
+<path d="M210.0 60 V456" stroke="#e1e5ea"/>
+<text x="210.0" y="55" text-anchor="middle" font-size="11">0.00</text>
+<path d="M390.0 60 V456" stroke="#e1e5ea"/>
+<text x="390.0" y="55" text-anchor="middle" font-size="11">3.70</text>
+<path d="M570.0 60 V456" stroke="#e1e5ea"/>
+<text x="570.0" y="55" text-anchor="middle" font-size="11">7.39</text>
+<path d="M750.0 60 V456" stroke="#e1e5ea"/>
+<text x="750.0" y="55" text-anchor="middle" font-size="11">11.09</text>
+<path d="M930.0 60 V456" stroke="#e1e5ea"/>
+<text x="930.0" y="55" text-anchor="middle" font-size="11">14.78</text>
+<text x="195" y="93" text-anchor="end" font-size="13">iid_loss_10</text>
+<rect x="210" y="73" width="4.85" height="17" fill="#cc7137" fill-opacity="0.45"/>
+<text x="221.85" y="86" font-size="11">0.100 (完整 0/5)</text>
+<rect x="210" y="95" width="133.95" height="17" fill="#2868a9"/>
+<text x="350.95" y="108" font-size="11">2.750</text>
+<text x="195" y="159" text-anchor="end" font-size="13">burst_loss_10</text>
+<rect x="210" y="139" width="4.86" height="17" fill="#cc7137" fill-opacity="0.45"/>
+<text x="221.86" y="152" font-size="11">0.100 (完整 0/5)</text>
+<rect x="210" y="161" width="163.45" height="17" fill="#2868a9"/>
+<text x="380.45" y="174" font-size="11">3.356</text>
+<text x="195" y="225" text-anchor="end" font-size="13">iid_loss_20</text>
+<rect x="210" y="205" width="5.21" height="17" fill="#cc7137" fill-opacity="0.45"/>
+<text x="222.21" y="218" font-size="11">0.107 (完整 0/5)</text>
+<rect x="210" y="227" width="341.95" height="17" fill="#2868a9"/>
+<text x="558.95" y="240" font-size="11">7.021</text>
+<text x="195" y="291" text-anchor="end" font-size="13">burst_loss_20</text>
+<rect x="210" y="271" width="4.84" height="17" fill="#cc7137" fill-opacity="0.45"/>
+<text x="221.84" y="284" font-size="11">0.099 (完整 0/5)</text>
+<rect x="210" y="293" width="396.57" height="17" fill="#2868a9"/>
+<text x="613.57" y="306" font-size="11">8.143</text>
+<text x="195" y="357" text-anchor="end" font-size="13">iid_loss_30</text>
+<rect x="210" y="337" width="5.22" height="17" fill="#cc7137" fill-opacity="0.45"/>
+<text x="222.22" y="350" font-size="11">0.107 (完整 0/5)</text>
+<rect x="210" y="359" width="638.07" height="17" fill="#2868a9"/>
+<text x="855.07" y="372" font-size="11">13.101</text>
+<text x="195" y="423" text-anchor="end" font-size="13">burst_loss_30</text>
+<rect x="210" y="403" width="5.13" height="17" fill="#cc7137" fill-opacity="0.45"/>
+<text x="222.13" y="416" font-size="11">0.105 (完整 0/5)</text>
+<rect x="210" y="425" width="720.00" height="17" fill="#2868a9"/>
+<text x="937.00" y="438" font-size="11">14.783</text>
+<text x="210" y="481" font-size="12">秒；裸 UDP 的短耗时不表示完整文件成功传输，成功传输均值见 summary.csv</text></g></svg>

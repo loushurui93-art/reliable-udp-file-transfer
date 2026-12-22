@@ -259,6 +259,29 @@ class TransferTests(unittest.TestCase):
         rej_events = [json.loads(line) for line in (self.root / "rej.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertTrue(any(e["event"] == "reject" and e["reason"] == "before_start" for e in rej_events))
 
+    def test_run_case_records_channel_rates_streak_and_rtt_percentiles(self):
+        from channel import GilbertElliott
+
+        result, _ = self.run_transfer(
+            size=16384,
+            forward=Link(burst=GilbertElliott()),
+            seed=8,
+        )
+        self.assert_complete(result)
+        self.assertEqual(result["forward_loss_model"], "burst")
+        self.assertAlmostEqual(result["forward_target_loss_rate"], 0.1)
+        self.assertEqual(result["backward_loss_model"], "iid")
+        self.assertAlmostEqual(result["backward_target_loss_rate"], 0.0)
+        self.assertGreater(result["f_loss_rate"], 0.0)
+        self.assertGreaterEqual(result["f_max_loss_streak"], 1)
+        self.assertIsNotNone(result["f_reordered"])
+        self.assertIsNotNone(result["f_reorder_rate"])
+        self.assertIsNotNone(result["rtt_p50_seconds"])
+        self.assertIsNotNone(result["rtt_p95_seconds"])
+        self.assertIsNotNone(result["rtt_p99_seconds"])
+        self.assertLessEqual(result["rtt_p50_seconds"], result["rtt_p95_seconds"])
+        self.assertLessEqual(result["rtt_p95_seconds"], result["rtt_p99_seconds"])
+
 
 if __name__ == "__main__":
     unittest.main()

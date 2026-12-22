@@ -5,6 +5,7 @@ from dataclasses import asdict
 from datetime import datetime
 import hashlib
 import json
+import math
 from pathlib import Path
 import platform
 import random
@@ -12,7 +13,7 @@ import sys
 import threading
 import time
 
-from channel import Channel, Link
+from channel import Channel, GilbertElliott, Link
 from protocol import md5_file
 from raw_udp import RawReceiver, send_raw
 from receiver import Receiver
@@ -38,6 +39,34 @@ def equal_files(a, b):
                 return False
             if not x:
                 return True
+
+
+def _target_loss_rate(link):
+    if link.burst is None:
+        return link.loss
+    b = link.burst
+    denom = b.good_to_bad + b.bad_to_good
+    if denom <= 0:
+        return b.good_loss
+    return (b.bad_to_good * b.good_loss + b.good_to_bad * b.bad_loss) / denom
+
+
+def _rtt_percentiles(sender_log_path):
+    path = Path(sender_log_path)
+    if not path.exists():
+        return None, None, None
+    vals = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        event = json.loads(line)
+        if event.get("event") == "ack" and event.get("rtt") is not None:
+            vals.append(float(event["rtt"]))
+    if not vals:
+        return None, None, None
+    vals.sort()
+    n = len(vals)
+    return tuple(vals[math.ceil(p * n) - 1] for p in (0.50, 0.95, 0.99))
 
 
 def run_case(source, folder, mode="reliable", forward=None, backward=None, seed=1,
@@ -102,11 +131,16 @@ def run_case(source, folder, mode="reliable", forward=None, backward=None, seed=
     total_wire_bytes = sent["sent_bytes"] + ack_bytes
     overhead_bytes = total_wire_bytes - size if file_complete else None
     overhead_ratio = (overhead_bytes / size if size > 0 else 0.0) if file_complete else None
+    rtt_p50, rtt_p95, rtt_p99 = _rtt_percentiles(folder / "sender.jsonl") if mode == "reliable" else (None, None, None)
     result = dict(mode=mode, seed=seed, file_bytes=size, block_size=block_size,
                   rto_mode=("adaptive" if adaptive_rto else "fixed") if mode == "reliable" else "none",
                   rto_seconds=rto,
                   final_rto_seconds=sent.get("final_rto_seconds", rto if mode == "reliable" else 0.0),
                   retries_limit=retries, interval_seconds=interval,
+                  forward_loss_model="burst" if forward.burst is not None else "iid",
+                  backward_loss_model="burst" if backward.burst is not None else "iid",
+                  forward_target_loss_rate=round(_target_loss_rate(forward), 6),
+                  backward_target_loss_rate=round(_target_loss_rate(backward), 6),
                   **{f"forward_{k}": v for k, v in asdict(forward).items()},
                   **{f"backward_{k}": v for k, v in asdict(backward).items()},
                   success=complete, file_complete=file_complete,
@@ -127,6 +161,9 @@ def run_case(source, folder, mode="reliable", forward=None, backward=None, seed=
                   rtt_mean_seconds=sent.get("rtt_mean_seconds", 0.0),
                   rtt_min_seconds=sent.get("rtt_min_seconds", 0.0),
                   rtt_max_seconds=sent.get("rtt_max_seconds", 0.0),
+                  rtt_p50_seconds=(sent.get("rtt_p50_seconds", rtt_p50) if mode == "reliable" else None),
+                  rtt_p95_seconds=(sent.get("rtt_p95_seconds", rtt_p95) if mode == "reliable" else None),
+                  rtt_p99_seconds=(sent.get("rtt_p99_seconds", rtt_p99) if mode == "reliable" else None),
                   timeouts=sent["timeouts"],
                   invalid_acks=sent["invalid_acks"], stale_acks=sent["stale_acks"],
                   icmp_unreachable=sent.get("icmp_unreachable", 0),
@@ -136,9 +173,10 @@ def run_case(source, folder, mode="reliable", forward=None, backward=None, seed=
                   ack_bytes=ack_bytes, channel_drained=drained,
                   error=error)
     for direction in ("f", "b"):
-        for metric in ("received", "forwarded", "dropped", "corrupted", "delayed"):
+        for metric in ("received", "forwarded", "dropped", "corrupted", "delayed",
+                       "loss_rate", "max_loss_streak", "reordered", "reorder_rate"):
             key = direction + "_" + metric
-            result[key] = proxy.stats[key]
+            result[key] = proxy.stats.get(key)
     (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
 
@@ -147,6 +185,13 @@ def scenarios(suite):
     cases = [("baseline", Link(), Link()),
              ("data_loss_10", Link(loss=0.1), Link()),
              ("data_loss_30", Link(loss=0.3), Link())]
+    if suite == "burst":
+        return [("iid_loss_10", Link(loss=0.10), Link()),
+                ("burst_loss_10", Link(burst=GilbertElliott(0.05, 0.20, 0.0, 0.50)), Link()),
+                ("iid_loss_20", Link(loss=0.20), Link()),
+                ("burst_loss_20", Link(burst=GilbertElliott(0.10, 0.20, 0.0, 0.60)), Link()),
+                ("iid_loss_30", Link(loss=0.30), Link()),
+                ("burst_loss_30", Link(burst=GilbertElliott(0.15, 0.20, 0.0, 0.70)), Link())]
     if suite == "rto":
         return [("baseline", Link(), Link()),
                 ("data_loss_10", Link(loss=0.1), Link()),
@@ -177,7 +222,7 @@ def rto_strategies():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=["core", "full", "rto", "boundary"], default="core")
+    parser.add_argument("--suite", choices=["core", "full", "rto", "boundary", "burst"], default="core")
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--size", type=int, default=65536, help="文件字节数")
     parser.add_argument("--block-size", type=int, default=1024, help="分块字节数")
@@ -217,7 +262,7 @@ def main():
                   f"time={row['elapsed_seconds']:.3f}s "
                   f"retries={row['retransmissions']}", flush=True)
 
-        if args.suite in ("core", "full"):
+        if args.suite in ("core", "full", "burst"):
             for scenario, forward, backward in scenarios(args.suite):
                 for repeat in range(1, args.repeats + 1):
                     # 交替两种协议的先后顺序，降低固定执行顺序造成的偏差。

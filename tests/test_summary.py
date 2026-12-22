@@ -129,3 +129,56 @@ class SummaryTests(unittest.TestCase):
         self.assertAlmostEqual(groups[0]["overhead_ratio_mean"], 0.2)
         md = (self.folder / "summary.md").read_text(encoding="utf-8")
         self.assertIn("20.00%", md)
+
+    def test_legacy_logs_missing_new_metrics_render_uncollected(self):
+        r = self.row(mode="reliable", success=True, complete=True, seconds=1.0)
+        groups = self.summarize_rows([r])
+        self.assertEqual(groups[0]["f_loss_rate_mean"], "")
+        self.assertFalse((self.folder / "rtt-rto.svg").exists())
+        md = (self.folder / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("弱网实测丢包、连丢、乱序与 RTT 分位", md)
+        self.assertIn("未采集", md)
+        self.assertNotIn("各轮实际丢包与最长连丢明细", md)
+
+    def test_burst_metrics_per_round_table_and_rtt_rto_svg(self):
+        import json
+
+        r = self.row(mode="reliable", success=True, complete=True, seconds=1.2)
+        r.update(
+            scenario="burst_loss_10",
+            repeat=1,
+            seed=20261001,
+            case="burst_loss_10_reliable_1",
+            forward_loss_model="burst",
+            forward_target_loss_rate=0.1,
+            f_loss_rate=0.125,
+            f_max_loss_streak=3,
+            f_reorder_rate=0.05,
+            b_loss_rate=0.0,
+            b_reorder_rate=0.0,
+            rtt_samples=3,
+            rtt_mean_seconds=0.015,
+            rtt_p50_seconds=0.012,
+            rtt_p95_seconds=0.025,
+            rtt_p99_seconds=0.030,
+        )
+        case_dir = self.folder / r["case"]
+        case_dir.mkdir()
+        events = [
+            {"event": "ack", "block": 0, "attempt": 0, "rtt": 0.010, "rto": 0.050},
+            {"event": "ack", "block": 1, "attempt": 1, "rtt": None, "rto": 0.100},
+            {"event": "ack", "block": 2, "attempt": 0, "rtt": 0.015, "rto": 0.080},
+            {"event": "ack", "block": 3, "attempt": 0, "rtt": 0.020, "rto": 0.075},
+        ]
+        (case_dir / "sender.jsonl").write_text(
+            "\n".join(json.dumps(e) for e in events) + "\n", encoding="utf-8"
+        )
+        self.summarize_rows([r])
+        md = (self.folder / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("各轮实际丢包与最长连丢明细", md)
+        self.assertIn("12.50%", md)
+        self.assertIn("12.00 / 25.00 / 30.00", md)
+        self.assertIn("rtt-rto.svg", md)
+        svg = (self.folder / "rtt-rto.svg").read_text(encoding="utf-8")
+        self.assertTrue(svg.startswith("<svg"))
+        self.assertIn("</svg>", svg)

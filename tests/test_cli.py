@@ -76,6 +76,44 @@ class CliTests(unittest.TestCase):
             self.assertIn("去重补发 ACK 1 次", evidence)
             self.assertIn("Karn", evidence)
 
+    def test_demo_evidence_timeline_reads_expected_and_got_block_for_corrupt_and_stale_ack(self):
+        import demo
+        from experiment import make_file, run_case
+        from protocol import ACK, DATA
+
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory(prefix="rft-test-demo-ack-", dir=root / "tests") as temp:
+            temp = Path(temp)
+            source = temp / "source.bin"
+            make_file(source, 2048)
+
+            def corrupt_ack(direction, packet, occurrence):
+                if direction == "b" and packet.kind == ACK and packet.block == 1 and occurrence == 1:
+                    return {"corrupt": True}
+
+            corrupt_dir = temp / "corrupt"
+            res_corrupt = run_case(source, corrupt_dir, mode="reliable", rto=0.05, retries=8, fault=corrupt_ack)
+            self.assertTrue(res_corrupt["success"])
+            ev_corrupt = demo.format_retransmission_evidence(corrupt_dir)
+            self.assertIn("等待块 1 时丢弃损坏/无效 ACK", ev_corrupt)
+            self.assertNotIn("None", ev_corrupt)
+            self.assertIn("丢弃损坏 ACK", ev_corrupt)
+
+            def late_ack(direction, packet, occurrence):
+                if direction == "b" and packet.kind == ACK and packet.block == 1 and occurrence == 1:
+                    return {"delay": 0.10}
+                if direction == "f" and packet.kind == DATA and packet.block == 2 and occurrence == 1:
+                    return {"delay": 0.15}
+
+            stale_dir = temp / "stale"
+            res_stale = run_case(source, stale_dir, mode="reliable", rto=0.05, retries=8, fault=late_ack)
+            self.assertTrue(res_stale["success"])
+            ev_stale = demo.format_retransmission_evidence(stale_dir, target_block=2)
+            self.assertIn("等待块 2", ev_stale)
+            self.assertIn("got_block=1", ev_stale)
+            self.assertNotIn("None", ev_stale)
+            self.assertIn("忽略迟到/过时 ACK", ev_stale)
+
 
 if __name__ == "__main__":
     unittest.main()
