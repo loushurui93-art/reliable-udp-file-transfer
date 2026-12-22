@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="161" viewBox="0 0 1120 161">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,Microsoft YaHei,sans-serif" fill="#172033">
+<text x="20" y="30" font-size="20">双机发送阶段观测时长（含失败轮次）</text>
+<rect x="830" y="15" width="14" height="14" fill="#cc7137"/>
+<text x="850" y="28" font-size="13">裸 UDP</text>
+<rect x="965" y="15" width="14" height="14" fill="#2868a9"/>
+<text x="985" y="28" font-size="13">可靠协议</text>
+<path d="M210.0 60 V126" stroke="#e1e5ea"/>
+<text x="210.0" y="55" text-anchor="middle" font-size="11">0.00</text>
+<path d="M390.0 60 V126" stroke="#e1e5ea"/>
+<text x="390.0" y="55" text-anchor="middle" font-size="11">0.27</text>
+<path d="M570.0 60 V126" stroke="#e1e5ea"/>
+<text x="570.0" y="55" text-anchor="middle" font-size="11">0.54</text>
+<path d="M750.0 60 V126" stroke="#e1e5ea"/>
+<text x="750.0" y="55" text-anchor="middle" font-size="11">0.81</text>
+<path d="M930.0 60 V126" stroke="#e1e5ea"/>
+<text x="930.0" y="55" text-anchor="middle" font-size="11">1.08</text>
+<text x="195" y="93" text-anchor="end" font-size="13">校园WiFi-自适应RTO</text>
+<text x="210" y="86" font-size="11">未采集</text>
+<rect x="210" y="95" width="720.00" height="17" fill="#2868a9"/>
+<text x="937.00" y="108" font-size="11">1.077</text>
+<text x="210" y="151" font-size="12">秒；裸 UDP 的短发送时间不表示送达完成时间</text></g></svg>

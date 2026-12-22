@@ -1,0 +1,23 @@
+{"time": 9688.7865792, "event": "start", "session": 13034174805316968682, "size": 65536, "block_size": 1024, "rto": 0.5, "retries": 20}
+{"time": 9688.786689, "event": "ack", "block": 0, "seq": 0}
+{"time": 9689.3013594, "event": "ack", "block": 0, "seq": 0}
+{"time": 9689.8126435, "event": "ack", "block": 0, "seq": 0}
+{"time": 9690.3272916, "event": "ack", "block": 0, "seq": 0}
+{"time": 9690.8479297, "event": "ack", "block": 0, "seq": 0}
+{"time": 9691.3538949, "event": "ack", "block": 0, "seq": 0}
+{"time": 9691.864886, "event": "ack", "block": 0, "seq": 0}
+{"time": 9692.3774326, "event": "ack", "block": 0, "seq": 0}
+{"time": 9692.8889235, "event": "ack", "block": 0, "seq": 0}
+{"time": 9693.4037853, "event": "ack", "block": 0, "seq": 0}
+{"time": 9693.9178549, "event": "ack", "block": 0, "seq": 0}
+{"time": 9694.4309171, "event": "ack", "block": 0, "seq": 0}
+{"time": 9694.9463288, "event": "ack", "block": 0, "seq": 0}
+{"time": 9695.4607188, "event": "ack", "block": 0, "seq": 0}
+{"time": 9695.9609478, "event": "ack", "block": 0, "seq": 0}
+{"time": 9696.4742374, "event": "ack", "block": 0, "seq": 0}
+{"time": 9696.9876735, "event": "ack", "block": 0, "seq": 0}
+{"time": 9697.4896816, "event": "ack", "block": 0, "seq": 0}
+{"time": 9698.0019879, "event": "ack", "block": 0, "seq": 0}
+{"time": 9698.5031532, "event": "ack", "block": 0, "seq": 0}
+{"time": 9699.0158997, "event": "ack", "block": 0, "seq": 0}
+{"time": 9701.5445015, "event": "result", "success": false, "received_bytes": 0, "written_blocks": 0, "duplicates": 20, "invalid_packets": 0, "rejected_packets": 0, "ack_bytes": 504, "error": ""}

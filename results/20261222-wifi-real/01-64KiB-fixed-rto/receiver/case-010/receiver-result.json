@@ -1,0 +1,8 @@
+{
+  "op": "result",
+  "received_bytes": 65536,
+  "received_md5": "dff1028d07da5d23eb06bdcceab9d833",
+  "receiver_active_seconds": 0.7516197000004468,
+  "receiver_error": "",
+  "receiver_success": true
+}

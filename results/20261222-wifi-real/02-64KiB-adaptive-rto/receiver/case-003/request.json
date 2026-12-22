@@ -1,0 +1,14 @@
+{
+  "op": "start",
+  "mode": "reliable",
+  "size": 65536,
+  "repeat": 3,
+  "rto": 0.5,
+  "retries": 20,
+  "interval": 0.001,
+  "source_md5": "dff1028d07da5d23eb06bdcceab9d833",
+  "label": "校园WiFi-自适应RTO",
+  "adaptive_rto": true,
+  "min_rto": 0.05,
+  "max_rto": 2.0
+}

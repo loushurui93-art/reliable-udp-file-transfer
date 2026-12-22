@@ -1,0 +1,59 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "started": "2026-12-22T11:12:15.513057+08:00",
+  "wifi": {
+    "available": true,
+    "ssid_masked": true,
+    "state": "connected",
+    "band": "5 GHz",
+    "channel": "161",
+    "radio_type": "802.11ac",
+    "receive_rate_mbps": "400",
+    "transmit_rate_mbps": "400",
+    "signal": "87%"
+  },
+  "code_sha256": {
+    "channel.py": "ac3a6ccfb033cedbed90a074dee4d28a03c67569c0e091f602a91f8eeb597942",
+    "demo.py": "08bd5dc872e8640e05b4b538a14d8abe447d86ee7b5239c370914188d581477e",
+    "experiment.py": "604d6040d79dfb8ba69ef56ab16d717844db418b392d84c5675a670c96f24ae4",
+    "lan.py": "d538a82173efdb95a7862f4633391f8c85a791864f51403aebf2555e7ce546fa",
+    "protocol.py": "f68964524d66fdb6fda1236c867cad3e37f9798a3141d324782761d657f20dfa",
+    "raw_udp.py": "8fd26ec81beddb9dccee62cac28256d1f6e3b29bde5341d6711b234ce23e10c6",
+    "receiver.py": "0549d2b05e7024d6e4b1756fe1caa397ea3bbf01011e3fde224108f4d73a5679",
+    "sender.py": "3ec279d1b2fdbdbc0603e8ca04cd4e7513f7354692035bd0a793e71cfd909363",
+    "summarize.py": "9acfeb2270312b239744582e5748c4345f9a80490f829fe83f80255ad5d01918",
+    "tftp.py": "9741e9c2fa78fb92acbab689f586cc2c0c6bc680b99b00d52614e355d93428b8"
+  },
+  "receiver": "10.32.73.183",
+  "control_port": 9003,
+  "label": "校园WiFi-1MiB",
+  "note": "",
+  "file_bytes": 1048576,
+  "block_size": 1024,
+  "source_md5": "b775186a5499b8bf58ef44fddca68b0e",
+  "repeats": 5,
+  "mode": "both",
+  "rto": 0.5,
+  "adaptive_rto": false,
+  "min_rto": 0.05,
+  "max_rto": 2.0,
+  "retries": 20,
+  "interval": 0.001,
+  "transport": "UDP数据；TCP协调及测量结束后的接收文件校验",
+  "udp_probe": {
+    "status": "ok",
+    "message": "全部往返成功",
+    "udp_port": 61178,
+    "sent_probes": 3,
+    "received_probes": 3,
+    "echo_replies": 3,
+    "udp_reachable": true,
+    "rtt_ms": [
+      8.47,
+      12.43,
+      12.84
+    ],
+    "note": "仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计"
+  }
+}

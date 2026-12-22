@@ -1,0 +1,8 @@
+﻿repeat,mode,file_complete,sender_elapsed_seconds,error
+1,raw,False,0.10135470000022906,接收文件未通过长度、MD5或逐字节检查
+1,reliable,False,10.743247800000972,块 0 在 20 次重传后仍未获得确认
+2,reliable,False,10.73608559999957,块 0 在 20 次重传后仍未获得确认
+2,raw,False,0.10092339999937394,接收文件未通过长度、MD5或逐字节检查
+3,reliable,False,10.712981600001513,块 0 在 20 次重传后仍未获得确认
+4,reliable,False,10.714070699999866,块 0 在 20 次重传后仍未获得确认
+5,reliable,False,10.715552800000296,块 0 在 20 次重传后仍未获得确认

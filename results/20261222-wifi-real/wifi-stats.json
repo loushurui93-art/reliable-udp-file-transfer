@@ -1,0 +1,331 @@
+{
+  "01-64KiB-fixed-rto": [
+    {
+      "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "started": "2026-12-22T11:04:58.831950+08:00",
+      "wifi": {
+        "available": true,
+        "ssid_masked": true,
+        "state": "connected",
+        "band": "5 GHz",
+        "channel": "161",
+        "radio_type": "802.11ac",
+        "receive_rate_mbps": "400",
+        "transmit_rate_mbps": "400",
+        "signal": "87%"
+      },
+      "code_sha256": {
+        "channel.py": "ac3a6ccfb033cedbed90a074dee4d28a03c67569c0e091f602a91f8eeb597942",
+        "demo.py": "08bd5dc872e8640e05b4b538a14d8abe447d86ee7b5239c370914188d581477e",
+        "experiment.py": "604d6040d79dfb8ba69ef56ab16d717844db418b392d84c5675a670c96f24ae4",
+        "lan.py": "d538a82173efdb95a7862f4633391f8c85a791864f51403aebf2555e7ce546fa",
+        "protocol.py": "f68964524d66fdb6fda1236c867cad3e37f9798a3141d324782761d657f20dfa",
+        "raw_udp.py": "8fd26ec81beddb9dccee62cac28256d1f6e3b29bde5341d6711b234ce23e10c6",
+        "receiver.py": "0549d2b05e7024d6e4b1756fe1caa397ea3bbf01011e3fde224108f4d73a5679",
+        "sender.py": "3ec279d1b2fdbdbc0603e8ca04cd4e7513f7354692035bd0a793e71cfd909363",
+        "summarize.py": "9acfeb2270312b239744582e5748c4345f9a80490f829fe83f80255ad5d01918",
+        "tftp.py": "9741e9c2fa78fb92acbab689f586cc2c0c6bc680b99b00d52614e355d93428b8"
+      },
+      "receiver": "10.32.73.183",
+      "control_port": 9003,
+      "label": "Wi-Fi",
+      "note": "",
+      "file_bytes": 65536,
+      "block_size": 1024,
+      "source_md5": "dff1028d07da5d23eb06bdcceab9d833",
+      "repeats": 5,
+      "mode": "both",
+      "rto": 0.5,
+      "adaptive_rto": false,
+      "min_rto": 0.05,
+      "max_rto": 2.0,
+      "retries": 20,
+      "interval": 0.001,
+      "transport": "UDP数据；TCP协调及测量结束后的接收文件校验",
+      "udp_probe": {
+        "status": "ok",
+        "message": "全部往返成功",
+        "udp_port": 60653,
+        "sent_probes": 3,
+        "received_probes": 3,
+        "echo_replies": 3,
+        "udp_reachable": true,
+        "rtt_ms": [
+          10.19,
+          11.57,
+          9.18
+        ],
+        "note": "仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计"
+      }
+    },
+    {
+      "raw": {
+        "rounds": 5,
+        "completed": 5,
+        "successful": 5,
+        "elapsed_mean": 0.09985891999967862,
+        "elapsed_min": 0.09651759999906062,
+        "elapsed_max": 0.10225289999834786,
+        "recv_active_mean": 0.09744573999960267,
+        "retries_mean": 0.0,
+        "retries_total": 0,
+        "retry_bytes_mean": 0.0,
+        "ack_wait_mean": 0.0,
+        "ack_wait_ratio_mean": 0.0,
+        "rtt_mean_ms": null,
+        "rtt_min_ms": null,
+        "rtt_max_ms": null,
+        "goodput_kibps": 641.169158767342,
+        "file_bytes": 65536,
+        "rto_mode": "none",
+        "rto_seconds": 0.5,
+        "final_rtos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "reliable": {
+        "rounds": 5,
+        "completed": 5,
+        "successful": 5,
+        "elapsed_mean": 0.7347623599998769,
+        "elapsed_min": 0.5402097000005597,
+        "elapsed_max": 1.0558531999995466,
+        "recv_active_mean": 0.7181797800003551,
+        "retries_mean": 0.0,
+        "retries_total": 0,
+        "retry_bytes_mean": 0.0,
+        "ack_wait_mean": 0.7276161000012508,
+        "ack_wait_ratio_mean": 0.9897767423614697,
+        "rtt_mean_ms": 10.988003333295637,
+        "rtt_min_ms": 8.041590909229082,
+        "rtt_max_ms": 15.8419484847455,
+        "goodput_kibps": 91.73402043282745,
+        "file_bytes": 65536,
+        "rto_mode": "fixed",
+        "rto_seconds": 0.5,
+        "final_rtos": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    }
+  ],
+  "02-64KiB-adaptive-rto": [
+    {
+      "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "started": "2026-12-22T11:10:38.167514+08:00",
+      "wifi": {
+        "available": true,
+        "ssid_masked": true,
+        "state": "connected",
+        "band": "5 GHz",
+        "channel": "161",
+        "radio_type": "802.11ac",
+        "receive_rate_mbps": "400",
+        "transmit_rate_mbps": "400",
+        "signal": "87%"
+      },
+      "code_sha256": {
+        "channel.py": "ac3a6ccfb033cedbed90a074dee4d28a03c67569c0e091f602a91f8eeb597942",
+        "demo.py": "08bd5dc872e8640e05b4b538a14d8abe447d86ee7b5239c370914188d581477e",
+        "experiment.py": "604d6040d79dfb8ba69ef56ab16d717844db418b392d84c5675a670c96f24ae4",
+        "lan.py": "d538a82173efdb95a7862f4633391f8c85a791864f51403aebf2555e7ce546fa",
+        "protocol.py": "f68964524d66fdb6fda1236c867cad3e37f9798a3141d324782761d657f20dfa",
+        "raw_udp.py": "8fd26ec81beddb9dccee62cac28256d1f6e3b29bde5341d6711b234ce23e10c6",
+        "receiver.py": "0549d2b05e7024d6e4b1756fe1caa397ea3bbf01011e3fde224108f4d73a5679",
+        "sender.py": "3ec279d1b2fdbdbc0603e8ca04cd4e7513f7354692035bd0a793e71cfd909363",
+        "summarize.py": "9acfeb2270312b239744582e5748c4345f9a80490f829fe83f80255ad5d01918",
+        "tftp.py": "9741e9c2fa78fb92acbab689f586cc2c0c6bc680b99b00d52614e355d93428b8"
+      },
+      "receiver": "10.32.73.183",
+      "control_port": 9003,
+      "label": "校园WiFi-自适应RTO",
+      "note": "",
+      "file_bytes": 65536,
+      "block_size": 1024,
+      "source_md5": "dff1028d07da5d23eb06bdcceab9d833",
+      "repeats": 5,
+      "mode": "reliable",
+      "rto": 0.5,
+      "adaptive_rto": true,
+      "min_rto": 0.05,
+      "max_rto": 2.0,
+      "retries": 20,
+      "interval": 0.001,
+      "transport": "UDP数据；TCP协调及测量结束后的接收文件校验",
+      "udp_probe": {
+        "status": "ok",
+        "message": "全部往返成功",
+        "udp_port": 62964,
+        "sent_probes": 3,
+        "received_probes": 3,
+        "echo_replies": 3,
+        "udp_reachable": true,
+        "rtt_ms": [
+          7.59,
+          15.83,
+          7.97
+        ],
+        "note": "仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计"
+      }
+    },
+    {
+      "reliable": {
+        "rounds": 5,
+        "completed": 5,
+        "successful": 5,
+        "elapsed_mean": 1.0771665399995982,
+        "elapsed_min": 0.5512268999991647,
+        "elapsed_max": 2.351402700000108,
+        "recv_active_mean": 1.0619549200004257,
+        "retries_mean": 3.0,
+        "retries_total": 15,
+        "retry_bytes_mean": 3144.0,
+        "ack_wait_mean": 1.0693885600012436,
+        "ack_wait_ratio_mean": 0.9912078124489934,
+        "rtt_mean_ms": 11.666883744997143,
+        "rtt_min_ms": 8.219415151595031,
+        "rtt_max_ms": 15.094193939451847,
+        "goodput_kibps": 76.6506733259603,
+        "file_bytes": 65536,
+        "rto_mode": "adaptive",
+        "rto_seconds": 0.5,
+        "final_rtos": [
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05
+        ]
+      }
+    }
+  ],
+  "03-1MiB-fixed-rto": [
+    {
+      "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "started": "2026-12-22T11:12:15.513057+08:00",
+      "wifi": {
+        "available": true,
+        "ssid_masked": true,
+        "state": "connected",
+        "band": "5 GHz",
+        "channel": "161",
+        "radio_type": "802.11ac",
+        "receive_rate_mbps": "400",
+        "transmit_rate_mbps": "400",
+        "signal": "87%"
+      },
+      "code_sha256": {
+        "channel.py": "ac3a6ccfb033cedbed90a074dee4d28a03c67569c0e091f602a91f8eeb597942",
+        "demo.py": "08bd5dc872e8640e05b4b538a14d8abe447d86ee7b5239c370914188d581477e",
+        "experiment.py": "604d6040d79dfb8ba69ef56ab16d717844db418b392d84c5675a670c96f24ae4",
+        "lan.py": "d538a82173efdb95a7862f4633391f8c85a791864f51403aebf2555e7ce546fa",
+        "protocol.py": "f68964524d66fdb6fda1236c867cad3e37f9798a3141d324782761d657f20dfa",
+        "raw_udp.py": "8fd26ec81beddb9dccee62cac28256d1f6e3b29bde5341d6711b234ce23e10c6",
+        "receiver.py": "0549d2b05e7024d6e4b1756fe1caa397ea3bbf01011e3fde224108f4d73a5679",
+        "sender.py": "3ec279d1b2fdbdbc0603e8ca04cd4e7513f7354692035bd0a793e71cfd909363",
+        "summarize.py": "9acfeb2270312b239744582e5748c4345f9a80490f829fe83f80255ad5d01918",
+        "tftp.py": "9741e9c2fa78fb92acbab689f586cc2c0c6bc680b99b00d52614e355d93428b8"
+      },
+      "receiver": "10.32.73.183",
+      "control_port": 9003,
+      "label": "校园WiFi-1MiB",
+      "note": "",
+      "file_bytes": 1048576,
+      "block_size": 1024,
+      "source_md5": "b775186a5499b8bf58ef44fddca68b0e",
+      "repeats": 5,
+      "mode": "both",
+      "rto": 0.5,
+      "adaptive_rto": false,
+      "min_rto": 0.05,
+      "max_rto": 2.0,
+      "retries": 20,
+      "interval": 0.001,
+      "transport": "UDP数据；TCP协调及测量结束后的接收文件校验",
+      "udp_probe": {
+        "status": "ok",
+        "message": "全部往返成功",
+        "udp_port": 61178,
+        "sent_probes": 3,
+        "received_probes": 3,
+        "echo_replies": 3,
+        "udp_reachable": true,
+        "rtt_ms": [
+          8.47,
+          12.43,
+          12.84
+        ],
+        "note": "仅反映本次临时端口的探测结果，正式传输另分配端口，预检不计入统计"
+      }
+    },
+    {
+      "raw": {
+        "rounds": 5,
+        "completed": 5,
+        "successful": 5,
+        "elapsed_mean": 1.589109119999921,
+        "elapsed_min": 1.5783262999993894,
+        "elapsed_max": 1.602955700000166,
+        "recv_active_mean": 1.5841007400002127,
+        "retries_mean": 0.0,
+        "retries_total": 0,
+        "retry_bytes_mean": 0.0,
+        "ack_wait_mean": 0.0,
+        "ack_wait_ratio_mean": 0.0,
+        "rtt_mean_ms": null,
+        "rtt_min_ms": null,
+        "rtt_max_ms": null,
+        "goodput_kibps": 644.4149490130962,
+        "file_bytes": 1048576,
+        "rto_mode": "none",
+        "rto_seconds": 0.5,
+        "final_rtos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "reliable": {
+        "rounds": 5,
+        "completed": 5,
+        "successful": 5,
+        "elapsed_mean": 8.90306566000072,
+        "elapsed_min": 8.605914900001153,
+        "elapsed_max": 9.232182400000966,
+        "recv_active_mean": 8.891615040000033,
+        "retries_mean": 0.4,
+        "retries_total": 2,
+        "retry_bytes_mean": 419.2,
+        "ack_wait_mean": 8.801129299999957,
+        "ack_wait_ratio_mean": 0.9885465935726061,
+        "rtt_mean_ms": 8.34883425258772,
+        "rtt_min_ms": 8.162528975622191,
+        "rtt_max_ms": 8.597347563338214,
+        "goodput_kibps": 115.08877822011517,
+        "file_bytes": 1048576,
+        "rto_mode": "fixed",
+        "rto_seconds": 0.5,
+        "final_rtos": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    }
+  ]
+}

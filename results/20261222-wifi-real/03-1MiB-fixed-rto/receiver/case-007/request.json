@@ -1,0 +1,11 @@
+{
+  "op": "start",
+  "mode": "reliable",
+  "size": 1048576,
+  "repeat": 4,
+  "rto": 0.5,
+  "retries": 20,
+  "interval": 0.001,
+  "source_md5": "b775186a5499b8bf58ef44fddca68b0e",
+  "label": "校园WiFi-1MiB"
+}

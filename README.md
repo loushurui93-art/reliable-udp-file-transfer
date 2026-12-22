@@ -6,7 +6,7 @@
 
 本项目在真实 UDP socket 上实现停等可靠文件传输。发送端、双向弱网代理、接收端可以独立启动，也可以由实验脚本自动启动。提供裸 UDP 对照、自动测试、逐轮原始数据和 SVG 图表。代码只用 Python 标准库，不需要 pip 安装依赖。
 
-[报告要求逐项复核](docs/报告要求复核.md) · [v2升级改进详尽说明](docs/升级改进说明_v2.md) · [当前进度与实测结论](docs/当前进度.md) · [协议与实验说明](docs/协议与实验说明.md) · [成员上手与演示](docs/成员上手与演示.md)
+[报告要求逐项复核](docs/报告要求复核.md) · [正式项目报告(PDF)](docs/项目报告_弱网可靠文件传输工具.pdf) · [答辩PPT](docs/答辩汇报_弱网可靠文件传输.pptx) · [答辩演讲稿](docs/答辩演讲稿.md) · [v2升级改进详尽说明](docs/升级改进说明_v2.md) · [真实Wi-Fi汇总](results/20261222-wifi-real/summary.md)
 
 接手整个项目请先阅读[项目交接文档](项目交接文档.md)与[v2升级改进详尽说明](docs/升级改进说明_v2.md)，其中汇总了项目目标、代码结构、v2 改进原理、新实测数据与四位成员分工要点。
 
@@ -157,6 +157,7 @@ python experiment.py --suite full --out results/my-full-run
 - `results/20261210-full-v2/`：v2 完整 11 条件矩阵（110 轮，修复 Windows 定时精度过冲后重跑），见[结果汇总](results/20261210-full-v2/summary.md)。
 - `results/20261210-rto-compare/`：4 种 RTO 策略对照（72 轮：`rto_100ms` / `rto_500ms` / `rto_1000ms` / `adaptive_rto`），见[结果汇总](results/20261210-rto-compare/summary.md)。
 - `results/20261210-boundary/`：文件大小边界、`512B/1024B` 分块利用率与极限失败实验（72 轮），见[结果汇总](results/20261210-boundary/summary.md)。
+- `results/20261222-wifi-real/`：**真实双机 5 GHz 校园 Wi-Fi 实测**（25 轮有效 + 独立留存 `04-troubleshooting-tun-no-echo/` 跨子网 TUN 排障记录），见[真机汇总](results/20261222-wifi-real/summary.md)。
 
 历史基线数据独立保留、不与 v2 混合求均值：`results/20261009-full/`（[汇总](results/20261009-full/summary.md)）和 `results/20261009-review/`（[汇总](results/20261009-review/summary.md)）。
 

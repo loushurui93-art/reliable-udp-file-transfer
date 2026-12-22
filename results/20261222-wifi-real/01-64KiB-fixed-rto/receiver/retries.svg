@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="161" viewBox="0 0 1120 161">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,Microsoft YaHei,sans-serif" fill="#172033">
+<text x="20" y="30" font-size="20">双机平均重传次数</text>
+<rect x="830" y="15" width="14" height="14" fill="#cc7137"/>
+<text x="850" y="28" font-size="13">裸 UDP</text>
+<rect x="965" y="15" width="14" height="14" fill="#2868a9"/>
+<text x="985" y="28" font-size="13">可靠协议</text>
+<path d="M210.0 60 V126" stroke="#e1e5ea"/>
+<text x="210.0" y="55" text-anchor="middle" font-size="11">0.00</text>
+<path d="M390.0 60 V126" stroke="#e1e5ea"/>
+<text x="390.0" y="55" text-anchor="middle" font-size="11">0.25</text>
+<path d="M570.0 60 V126" stroke="#e1e5ea"/>
+<text x="570.0" y="55" text-anchor="middle" font-size="11">0.50</text>
+<path d="M750.0 60 V126" stroke="#e1e5ea"/>
+<text x="750.0" y="55" text-anchor="middle" font-size="11">0.75</text>
+<path d="M930.0 60 V126" stroke="#e1e5ea"/>
+<text x="930.0" y="55" text-anchor="middle" font-size="11">1.00</text>
+<text x="195" y="93" text-anchor="end" font-size="13">Wi-Fi</text>
+<rect x="210" y="73" width="0.00" height="17" fill="#cc7137"/>
+<text x="217.00" y="86" font-size="11">0.000</text>
+<rect x="210" y="95" width="0.00" height="17" fill="#2868a9"/>
+<text x="217.00" y="108" font-size="11">0.000</text>
+<text x="210" y="151" font-size="12">次；包括 START、DATA 和 FIN 的重传</text></g></svg>

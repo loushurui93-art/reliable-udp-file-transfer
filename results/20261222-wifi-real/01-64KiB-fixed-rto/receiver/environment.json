@@ -1,0 +1,28 @@
+{
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "started": "2026-12-22T10:58:25.066905+08:00",
+  "wifi": {
+    "available": true,
+    "ssid_masked": true,
+    "state": "connected",
+    "band": "5 GHz",
+    "channel": "161",
+    "radio_type": "802.11ac",
+    "receive_rate_mbps": "400",
+    "transmit_rate_mbps": "400",
+    "signal": "87%"
+  },
+  "code_sha256": {
+    "channel.py": "ac3a6ccfb033cedbed90a074dee4d28a03c67569c0e091f602a91f8eeb597942",
+    "demo.py": "9572f926ce97be930cf4318e1d20eb5fa7ea9bf5c2cbdf4d35a1e56ae3f0ef8a",
+    "experiment.py": "ab22061a18f93825a48f86292261573c0809f1b03b1ab92ea0d14968c80961f0",
+    "lan.py": "d538a82173efdb95a7862f4633391f8c85a791864f51403aebf2555e7ce546fa",
+    "protocol.py": "f68964524d66fdb6fda1236c867cad3e37f9798a3141d324782761d657f20dfa",
+    "raw_udp.py": "8fd26ec81beddb9dccee62cac28256d1f6e3b29bde5341d6711b234ce23e10c6",
+    "receiver.py": "0549d2b05e7024d6e4b1756fe1caa397ea3bbf01011e3fde224108f4d73a5679",
+    "sender.py": "3ec279d1b2fdbdbc0603e8ca04cd4e7513f7354692035bd0a793e71cfd909363",
+    "summarize.py": "7173d046e20546c6e4abfb1821922146452a6b8520c298eeeacf06666c301d20",
+    "tftp.py": "9741e9c2fa78fb92acbab689f586cc2c0c6bc680b99b00d52614e355d93428b8"
+  }
+}
