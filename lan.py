@@ -117,9 +117,25 @@ def save_summary(folder, rows):
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    # 两端采用同一份分享字段白名单，不导出地址、路径、网络标签、错误文本或文件内容。
+    share_fields = ["repeat", "mode", "rto_mode", "rto_seconds", "file_bytes", "block_size",
+                    "source_md5", "received_md5", "received_bytes", "bytes_equal", "file_complete",
+                    "success", "sender_elapsed_seconds", "receiver_active_seconds", "retransmissions",
+                    "ack_wait_seconds", "rtt_samples", "rtt_mean_seconds", "final_rto_seconds"]
+    with (folder / "share.csv").open("w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=share_fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
     groups = []
-    for mode in ("raw", "reliable"):
-        group = [r for r in rows if r["mode"] == mode]
+    mixed = len({r.get("rto_mode") for r in rows if r["mode"] == "reliable"}) > 1
+
+    def scheme(row):
+        if mixed and row["mode"] == "reliable":
+            return row["rto_mode"]
+        return row["mode"]
+
+    for mode in ("raw", "reliable", "fixed", "adaptive"):
+        group = [r for r in rows if scheme(r) == mode]
         if not group:
             continue
         completed = [r for r in group if r.get("file_complete")]
@@ -158,7 +174,7 @@ def save_summary(folder, rows):
             retransmitted_bytes_mean=statistics.mean(float(r["retransmitted_bytes"]) for r in group),
             ack_wait_seconds_mean=statistics.mean(float(r["ack_wait_seconds"]) for r in group),
             rtt_mean_ms=statistics.mean(rtt_vals) if rtt_vals else "",
-            goodput_kibps_mean=(statistics.mean(goodput_vals) / 1024.0) if (mode == "reliable" and goodput_vals) else 0.0,
+            goodput_kibps_mean=(statistics.mean(goodput_vals) / 1024.0) if (mode != "raw" and goodput_vals) else 0.0,
         ))
     if groups:
         with (folder / "summary.csv").open("w", encoding="utf-8-sig", newline="") as file:
@@ -174,7 +190,7 @@ def save_summary(folder, rows):
         writer.writeheader()
         for row in rows:
             if not row.get("success"):
-                failure = dict(row)
+                failure = dict(row, mode=scheme(row))
                 if not failure.get("error"):
                     failure["error"] = ("接收文件未通过完整性检查" if not row.get("file_complete")
                                         else "文件完整但流程未成功；查看逐轮日志")
@@ -201,7 +217,7 @@ def save_summary(folder, rows):
               "|---|---|---|---|---|"]
     for row in rows:
         error = str(row["error"]).replace("|", "/").replace("\n", " ")
-        lines.append(f"| {row['repeat']} | {row['mode']} | {row['file_complete']} | {row['success']} | {error or '—'} |")
+        lines.append(f"| {row['repeat']} | {scheme(row)} | {row['file_complete']} | {row['success']} | {error or '—'} |")
     lines += ["", "## 图表", "", "![双机文件完整率](completeness.svg)", "", "![双机发送观测时长](duration.svg)", "", "![双机平均重传次数](retries.svg)"]
     (folder / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -227,6 +243,8 @@ def validate_start(request):
             value = request.get(key, 0.05 if key == "min_rto" else 2.0)
             if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
                 raise ValueError(f"{key}超出实验范围")
+        if request.get("min_rto", 0.05) > request.get("max_rto", 2.0):
+            raise ValueError("min_rto 不能大于 max_rto")
     if not isinstance(request.get("source_md5"), str) or len(request["source_md5"]) != 32:
         raise ValueError("缺少源文件MD5")
 
@@ -422,16 +440,18 @@ def serve(bind="0.0.0.0", port=9003, out=None, settle=2, once=False):
 def run_client(host, port=9003, source=None, size=65536, repeats=5, mode="both",
                rto=0.5, retries=20, interval=0.001, label="Wi-Fi", out=None,
                block_size=1024, adaptive_rto=False, min_rto=0.05, max_rto=2.0,
-               probe=True, note="", require_probe=False):
+               probe=True, note="", require_probe=False, alternate_rto=False):
     if require_probe and not probe:
         raise ValueError("严格预检不能与跳过预检同时使用")
+    if alternate_rto and (mode != "reliable" or adaptive_rto or repeats % 2):
+        raise ValueError("交替复测须使用 --mode reliable 和偶数总轮数，不能同时指定 --adaptive-rto")
     # 参数在创建文件和连接前校验，避免错误输入产生半成品实验。
     actual_size = Path(source).stat().st_size if source else size
     if mode not in ("both", "raw", "reliable"):
         raise ValueError("mode必须为both、raw或reliable")
     validate_start(dict(op="start", mode="raw", size=actual_size, repeat=repeats,
                         rto=rto, retries=retries, interval=interval,
-                        block_size=block_size, adaptive_rto=adaptive_rto,
+                        block_size=block_size, adaptive_rto=adaptive_rto or alternate_rto,
                         min_rto=min_rto, max_rto=max_rto, source_md5="0" * 32))
     folder = new_folder("sender", out)
     snapshot = folder / "source.bin"
@@ -443,7 +463,7 @@ def run_client(host, port=9003, source=None, size=65536, repeats=5, mode="both",
     env_data = dict(environment(), receiver=host, control_port=port,
                     label=label, note=note, file_bytes=snapshot.stat().st_size,
                     block_size=block_size, source_md5=digest, repeats=repeats,
-                    mode=mode, rto=rto, adaptive_rto=adaptive_rto,
+                    mode=mode, rto=rto, adaptive_rto=adaptive_rto, alternate_rto=alternate_rto,
                     min_rto=min_rto, max_rto=max_rto, retries=retries, interval=interval,
                     transport="UDP数据；TCP协调及测量结束后的接收文件校验")
     save_json(folder / "environment.json", env_data)
@@ -472,8 +492,11 @@ def run_client(host, port=9003, source=None, size=65536, repeats=5, mode="both",
                           f"{probe_info['message']}。{probe_info['note']}。", flush=True)
                     if require_probe and not passed:
                         send_json(stream, dict(op="quit"))
-                        raise RuntimeError("严格预检未通过，未开始正式传输")
+                        raise RuntimeError(
+                            "严格预检未通过，未开始正式传输。保持接收端窗口打开，检查网络后重新运行"
+                            f"双机答辩-发送端.cmd。仅复测连通性可运行 python lan.py diagnose --host {destination} --port {port}")
                 for repeat in range(1, repeats + 1):
+                    use_adaptive = repeat % 2 == 0 if alternate_rto else adaptive_rto
                     modes = (["raw", "reliable"] if repeat % 2 else ["reliable", "raw"]) if mode == "both" else [mode]
                     for current in modes:
                         case = folder / f"{current}-{repeat}"
@@ -483,19 +506,20 @@ def run_client(host, port=9003, source=None, size=65536, repeats=5, mode="both",
                                          source_md5=digest, label=label)
                         if block_size != 1024:
                             start_msg["block_size"] = block_size
-                        if adaptive_rto:
+                        if use_adaptive:
                             start_msg.update({"adaptive_rto": True, "min_rto": min_rto, "max_rto": max_rto})
                         send_json(stream, start_msg)
                         ready = read_json(stream)
                         if ready.get("op") != "ready":
                             raise ValueError("接收端没有准备好")
                         target = (destination, int(ready["udp_port"]))
-                        print(f"第{repeat}/{repeats}轮 {current}，UDP目标 {target[0]}:{target[1]}……", flush=True)
+                        strategy = ("adaptive" if use_adaptive else "fixed") if current == "reliable" else "none"
+                        print(f"第{repeat}/{repeats}轮 {current} ({strategy})，UDP目标 {target[0]}:{target[1]}……", flush=True)
                         started = time.perf_counter()
                         if current == "reliable":
                             sent = send_file(snapshot, target, rto=rto, retries=retries,
                                              block_size=block_size, interval=interval,
-                                             adaptive_rto=adaptive_rto, min_rto=min_rto,
+                                             adaptive_rto=use_adaptive, min_rto=min_rto,
                                              max_rto=max_rto, log=case / "sender.jsonl")
                         else:
                             sent = send_raw(snapshot, target, block_size=block_size,
@@ -523,7 +547,7 @@ def run_client(host, port=9003, source=None, size=65536, repeats=5, mode="both",
                             error = "接收文件未通过长度、MD5或逐字节检查"
                         row = dict(scenario=label, mode=current, repeat=repeat, file_bytes=snapshot.stat().st_size,
                                    block_size=block_size,
-                                   rto_mode=("adaptive" if adaptive_rto else "fixed") if current == "reliable" else "none",
+                                   rto_mode=strategy,
                                    source_md5=digest, received_md5=remote["received_md5"],
                                    received_bytes=remote["received_bytes"], bytes_equal=identical,
                                    file_complete=complete, success=success, sender_success=sent["success"],
@@ -588,6 +612,7 @@ def main():
     sender.add_argument("--mode", choices=["both", "raw", "reliable"], default="both")
     sender.add_argument("--rto", type=float, default=0.5)
     sender.add_argument("--adaptive-rto", action="store_true")
+    sender.add_argument("--alternate-rto", action="store_true", help="可靠组奇数轮固定、偶数轮自适应，--repeats 为总轮数")
     sender.add_argument("--min-rto", type=float, default=0.05)
     sender.add_argument("--max-rto", type=float, default=2.0)
     sender.add_argument("--retries", type=int, default=20)
@@ -624,14 +649,16 @@ def main():
                 if path:
                     args.file = Path(path)
                 args.label = input("网络条件标签（如近距离/隔墙；回车为Wi-Fi）：").strip() or "Wi-Fi"
-                rounds = input("每种方案重复次数（回车为5）：").strip()
+                prompt = "交替复测总轮数" if args.alternate_rto else "每种方案重复次数"
+                rounds = input(f"{prompt}（回车为{args.repeats}）：").strip()
                 if rounds:
                     args.repeats = int(rounds)
             _, rows = run_client(args.host, args.port, args.file, args.size, args.repeats,
                                  args.mode, args.rto, args.retries, args.interval, args.label, args.out,
                                  block_size=args.block_size, adaptive_rto=args.adaptive_rto,
                                  min_rto=args.min_rto, max_rto=args.max_rto,
-                                 probe=not args.no_probe, note=args.note, require_probe=args.require_probe)
+                                 probe=not args.no_probe, note=args.note, require_probe=args.require_probe,
+                                 alternate_rto=args.alternate_rto)
             if any(not r["success"] for r in rows if r["mode"] == "reliable"):
                 print("存在可靠传输失败轮次，请检查日志、Wi-Fi连通性及防火墙。")
                 return 1
