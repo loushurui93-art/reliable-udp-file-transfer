@@ -164,6 +164,10 @@ def run_case(source, folder, mode="reliable", forward=None, backward=None, seed=
                   rtt_p50_seconds=(sent.get("rtt_p50_seconds", rtt_p50) if mode == "reliable" else None),
                   rtt_p95_seconds=(sent.get("rtt_p95_seconds", rtt_p95) if mode == "reliable" else None),
                   rtt_p99_seconds=(sent.get("rtt_p99_seconds", rtt_p99) if mode == "reliable" else None),
+                  late_acks=sent.get("late_acks", 0),
+                  spurious_timeout_blocks=sent.get("spurious_timeout_blocks", 0),
+                  timeouts_with_invalid_ack=sent.get("timeouts_with_invalid_ack", 0),
+                  timeouts_with_stale_ack=sent.get("timeouts_with_stale_ack", 0),
                   timeouts=sent["timeouts"],
                   invalid_acks=sent["invalid_acks"], stale_acks=sent["stale_acks"],
                   icmp_unreachable=sent.get("icmp_unreachable", 0),
@@ -192,6 +196,23 @@ def scenarios(suite):
                 ("burst_loss_20", Link(burst=GilbertElliott(0.10, 0.20, 0.0, 0.60)), Link()),
                 ("iid_loss_30", Link(loss=0.30), Link()),
                 ("burst_loss_30", Link(burst=GilbertElliott(0.15, 0.20, 0.0, 0.70)), Link())]
+    if suite == "rto-min":
+        return [("baseline", Link(), Link()),
+                ("data_loss_10", Link(loss=0.1), Link()),
+                ("data_loss_30", Link(loss=0.3), Link()),
+                ("burst_loss_20", Link(burst=GilbertElliott(0.10, 0.20, 0.0, 0.60)), Link()),
+                ("delay_50ms", Link(delay=0.05), Link(delay=0.05)),
+                ("reorder", Link(reorder=0.2), Link(reorder=0.2)),
+                ("combined", Link(loss=0.1, corrupt=0.1, reorder=0.2),
+                 Link(loss=0.1, corrupt=0.1, reorder=0.2))]
+    if suite == "window":
+        return [("baseline", Link(), Link()),
+                ("delay_20ms", Link(delay=0.02), Link(delay=0.02)),
+                ("delay_50ms", Link(delay=0.05), Link(delay=0.05)),
+                ("data_loss_10", Link(loss=0.1), Link()),
+                ("burst_loss_10", Link(burst=GilbertElliott(0.05, 0.20, 0.0, 0.50)), Link()),
+                ("combined", Link(loss=0.1, corrupt=0.1, reorder=0.2),
+                 Link(loss=0.1, corrupt=0.1, reorder=0.2))]
     if suite == "rto":
         return [("baseline", Link(), Link()),
                 ("data_loss_10", Link(loss=0.1), Link()),
@@ -220,9 +241,17 @@ def rto_strategies():
             ("adaptive_rto", dict(rto=0.5, adaptive_rto=True, min_rto=0.05, max_rto=2.0))]
 
 
+def rto_min_strategies():
+    return [("fixed_500ms", dict(rto=0.5, adaptive_rto=False)),
+            ("adaptive_min50ms", dict(rto=0.5, adaptive_rto=True, min_rto=0.05, max_rto=2.0)),
+            ("adaptive_min100ms", dict(rto=0.5, adaptive_rto=True, min_rto=0.10, max_rto=2.0)),
+            ("adaptive_min150ms", dict(rto=0.5, adaptive_rto=True, min_rto=0.15, max_rto=2.0)),
+            ("adaptive_min200ms", dict(rto=0.5, adaptive_rto=True, min_rto=0.20, max_rto=2.0))]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=["core", "full", "rto", "boundary", "burst"], default="core")
+    parser.add_argument("--suite", choices=["core", "full", "rto", "rto-min", "boundary", "burst", "window"], default="core")
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--size", type=int, default=65536, help="文件字节数")
     parser.add_argument("--block-size", type=int, default=1024, help="分块字节数")
@@ -273,9 +302,9 @@ def main():
                                           block_size=args.block_size,
                                           adaptive_rto=args.adaptive_rto)
                         record_row(scenario, repeat, name, result)
-        elif args.suite == "rto":
-            strategies = rto_strategies()
-            for scenario, forward, backward in scenarios("rto"):
+        elif args.suite in ("rto", "rto-min"):
+            strategies = rto_strategies() if args.suite == "rto" else rto_min_strategies()
+            for scenario, forward, backward in scenarios(args.suite):
                 for repeat in range(1, args.repeats + 1):
                     offset = (repeat - 1) % len(strategies)
                     ordered = strategies[offset:] + strategies[:offset]
@@ -284,6 +313,26 @@ def main():
                         result = run_case(source, out / name, "reliable", forward, backward,
                                           seed=20261000 + repeat, block_size=args.block_size, **opts)
                         record_row(scenario, repeat, name, result, display_mode=strategy_name)
+        elif args.suite == "window":
+            from sliding_window import run_window_case
+            modes = [("stop_and_wait", None), ("window_1", 1), ("window_4", 4), ("window_8", 8)]
+            for scenario, forward, backward in scenarios("window"):
+                for repeat in range(1, args.repeats + 1):
+                    offset = (repeat - 1) % len(modes)
+                    ordered = modes[offset:] + modes[:offset]
+                    for mode_name, win_size in ordered:
+                        name = f"{scenario}_{mode_name}_{repeat}"
+                        if win_size is None:
+                            result = run_case(source, out / name, "reliable", forward, backward,
+                                              seed=20261000 + repeat, rto=args.rto,
+                                              block_size=args.block_size, adaptive_rto=args.adaptive_rto)
+                            result["window_size"] = 1
+                        else:
+                            result = run_window_case(source, out / name, window_size=win_size,
+                                                     forward=forward, backward=backward,
+                                                     seed=20261000 + repeat, rto=args.rto,
+                                                     block_size=args.block_size, adaptive_rto=args.adaptive_rto)
+                        record_row(scenario, repeat, name, result, display_mode=mode_name)
         else:
             from protocol import ACK
             boundary_sources = {}

@@ -17,6 +17,15 @@ MODE_STYLE = {
     "rto_500ms": ("#2868a9", "RTO 500ms"),
     "rto_1000ms": ("#7b4ea3", "RTO 1000ms"),
     "adaptive_rto": ("#2e8b57", "自适应 RTO"),
+    "fixed_500ms": ("#2868a9", "固定 500ms"),
+    "adaptive_min50ms": ("#2e8b57", "自适应 min50ms"),
+    "adaptive_min100ms": ("#008080", "自适应 min100ms"),
+    "adaptive_min150ms": ("#cc7137", "自适应 min150ms"),
+    "adaptive_min200ms": ("#7b4ea3", "自适应 min200ms"),
+    "stop_and_wait": ("#2868a9", "停等 (SAW)"),
+    "window_1": ("#cc7137", "滑动窗口 W=1"),
+    "window_4": ("#008080", "滑动窗口 W=4"),
+    "window_8": ("#2e8b57", "滑动窗口 W=8"),
     "block_512B": ("#cc7137", "分块 512B"),
     "block_1024B": ("#2868a9", "分块 1024B"),
 }
@@ -136,7 +145,8 @@ def rtt_rto_chart(folder, rows):
         by_scenario[scenario].append((mode, item[0], item[1]))
 
     multi_strategy = any(
-        mode in ("adaptive_rto", "fixed", "adaptive") or mode.startswith("rto_")
+        mode in ("adaptive_rto", "fixed", "adaptive", "fixed_500ms")
+        or mode.startswith(("rto_", "adaptive_min", "window_"))
         for _, mode in candidates
     )
     selected = []
@@ -145,7 +155,7 @@ def rtt_rto_chart(folder, rows):
             by_scenario.keys(),
             key=lambda sc: (len(by_scenario[sc]), any("delay" in sc or "loss" in sc or "combined" in sc for _ in [0])),
         )
-        for mode, row, trace in by_scenario[best_scenario][:4]:
+        for mode, row, trace in by_scenario[best_scenario][:5]:
             label = MODE_STYLE.get(mode, (None, mode))[1]
             selected.append((f"{best_scenario} / {label}", mode, trace))
     else:
@@ -156,7 +166,7 @@ def rtt_rto_chart(folder, rows):
                 not (_safe_float(kv[1][0], "retransmissions") > 0),
             ),
         )
-        for (scenario, mode), (row, trace) in ordered[:4]:
+        for (scenario, mode), (row, trace) in ordered[:5]:
             label = MODE_STYLE.get(mode, (None, mode))[1]
             selected.append((f"{scenario} / {label}", mode, trace))
 
@@ -200,7 +210,8 @@ def rtt_rto_chart(folder, rows):
     parts.append(f'<text x="{left+plot_w/2:.1f}" y="{height-18}" text-anchor="middle" font-size="12">块号（含 START=0、DATA、FIN）</text>')
     parts.append(f'<text x="18" y="{top+plot_h/2:.1f}" transform="rotate(-90 18 {top+plot_h/2:.1f})" text-anchor="middle" font-size="12">时延 / 超时 (ms)</text>')
 
-    legend_x = width - right - min(len(selected), 4) * 230
+    legend_step = 195 if len(selected) >= 5 else 230
+    legend_x = max(left, width - right - len(selected) * legend_step)
     for idx, (label, mode, trace) in enumerate(selected):
         color = MODE_STYLE.get(mode, (PALETTE[idx % len(PALETTE)], mode))[0]
         if idx >= len(MODE_STYLE) or mode not in MODE_STYLE or any(m == mode for j, (_, m, _) in enumerate(selected) if j < idx):
@@ -222,9 +233,10 @@ def rtt_rto_chart(folder, rows):
             if rtt_ms is None:
                 xk = x_pos(b)
                 parts.append(f'<path d="M{xk:.2f} {top+plot_h-6} V{top+plot_h}" stroke="{color}" stroke-width="1.6"/>')
-        lx = max(left, legend_x + idx * 230)
-        parts.append(f'<line x1="{lx}" y1="30" x2="{lx+18}" y2="30" stroke="{color}" stroke-width="2.5"/>')
-        parts.append(f'<text x="{lx+24}" y="34" font-size="12">{escape(label)}</text>')
+        lx = max(left, legend_x + idx * legend_step)
+        parts.append(f'<line x1="{lx}" y1="30" x2="{lx+14}" y2="30" stroke="{color}" stroke-width="2.5"/>')
+        short_label = label if len(selected) < 5 else label.split(" / ", 1)[-1]
+        parts.append(f'<text x="{lx+18}" y="34" font-size="11">{escape(short_label)}</text>')
     parts.append('</g></svg>')
     (folder / "rtt-rto.svg").write_text("\n".join(parts), encoding="utf-8")
     return True
@@ -306,6 +318,8 @@ def summarize(folder):
                            b_loss_rate_mean=_mean_present(entries, "b_loss_rate"),
                            b_max_loss_streak_max=_max_present(entries, "b_max_loss_streak"),
                            b_reorder_rate_mean=_mean_present(entries, "b_reorder_rate"),
+                           late_acks_mean=_mean_present(entries, "late_acks"),
+                           spurious_timeout_blocks_mean=_mean_present(entries, "spurious_timeout_blocks"),
                            goodput_success_mean=goodput_success,
                            goodput_kibps_mean=(goodput_success / 1024.0) if goodput_success != "" else 0.0))
     if not groups:
@@ -394,6 +408,14 @@ def summarize(folder):
                                   lambda v: f"{v:.2%}")
             lines.append(f"| {r['scenario']} | {r.get('repeat', '—')} | {r['mode']} | {r.get('seed', '—')} | "
                          f"{m_text} | {t_text} | {fl_text} | {fs_text} | {fr_text} | {r['file_complete']} | {r['retransmissions']} |")
+    if has_col("late_acks") or has_col("spurious_timeout_blocks"):
+        lines += ["", "## 发送端迟到 ACK 与疑似早超时统计", "",
+                  "| 条件 | 方案 | 迟到 ACK 均值 | 疑似早超时块数均值 |",
+                  "|---|---|---:|---:|"]
+        for row in groups:
+            late_s = _fmt_metric(has_col("late_acks"), row["late_acks_mean"], lambda v: f"{v:.2f}")
+            sp_s = _fmt_metric(has_col("spurious_timeout_blocks"), row["spurious_timeout_blocks_mean"], lambda v: f"{v:.2f}")
+            lines.append(f"| {row['scenario']} | {row['mode']} | {late_s} | {sp_s} |")
     has_rtt_svg = rtt_rto_chart(folder, rows)
     lines += ["", "## 口径", "", "- 文件完整与流程成功分别统计：最终 ACK 全丢时，文件可能完整但发送流程失败。",
               "- 本汇总仅面向本机模拟代理实验；双机真实 Wi-Fi 结果由 `lan.py` 在独立目录单独汇总，二者不混算。",

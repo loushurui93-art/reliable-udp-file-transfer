@@ -36,7 +36,10 @@ def send_file(source, destination, *, rto=0.5, retries=20, block_size=1024,
                  rto_mode="adaptive" if adaptive_rto else "fixed",
                  initial_rto_seconds=rto, final_rto_seconds=rto,
                  rtt_samples=0, rtt_min_seconds=0.0, rtt_mean_seconds=0.0, rtt_max_seconds=0.0,
+                 rtt_p50_seconds=None, rtt_p95_seconds=None, rtt_p99_seconds=None,
                  icmp_unreachable=0,
+                 late_acks=0, spurious_timeout_blocks=0,
+                 timeouts_with_invalid_ack=0, timeouts_with_stale_ack=0,
                  sent_packets=0, sent_bytes=0, retransmissions=0, retransmitted_bytes=0,
                  timeouts=0, invalid_acks=0, stale_acks=0, ack_wait_seconds=0.0,
                  elapsed_seconds=0.0, error="")
@@ -49,6 +52,8 @@ def send_file(source, destination, *, rto=0.5, retries=20, block_size=1024,
     rttvar = None
     base_rto = rto
     rtt_list = []
+    timed_out_blocks = set()
+    spurious_blocks = set()
 
     def exchange(packet):
         nonlocal last_send, srtt, rttvar, base_rto
@@ -61,6 +66,9 @@ def send_file(source, destination, *, rto=0.5, retries=20, block_size=1024,
                 raise TimeoutError("达到整次传输时间上限")
             attempt_rto = (min(max_rto, max(min_rto, base_rto * (backoff ** attempt)))
                            if adaptive_rto else rto)
+            attempt_invalid = 0
+            attempt_stale = 0
+            attempt_icmp = 0
             sock.send(wire)
             last_send = time.perf_counter()
             stats["sent_packets"] += 1
@@ -82,6 +90,7 @@ def send_file(source, destination, *, rto=0.5, retries=20, block_size=1024,
                         # Windows 收到对端端口暂不可达 ICMP 时不能提前中止 RTO 等待，
                         # 否则会在数毫秒内耗尽全部重传次数。
                         stats["icmp_unreachable"] += 1
+                        attempt_icmp += 1
                         events.write("icmp_unreachable", block=packet.block, attempt=attempt)
                         wait = min(0.005, max(0.0, deadline - time.perf_counter()))
                         if wait > 0:
@@ -89,9 +98,11 @@ def send_file(source, destination, *, rto=0.5, retries=20, block_size=1024,
                         continue
                     try:
                         ack = Packet.decode(received)
-                    except ValueError:
+                    except ValueError as exc:
                         stats["invalid_acks"] += 1
-                        events.write("invalid_ack", expected_block=packet.block, attempt=attempt)
+                        attempt_invalid += 1
+                        events.write("invalid_ack", block=packet.block, expected_block=packet.block,
+                                     attempt=attempt, reason=str(exc))
                         continue
                     if (ack.kind, ack.session, ack.block, ack.payload) == (ACK, session, packet.block, b""):
                         measured = time.perf_counter() - last_send
@@ -111,15 +122,44 @@ def send_file(source, destination, *, rto=0.5, retries=20, block_size=1024,
                             base_rto = attempt_rto
                         events.write("ack", block=ack.block, seq=ack.seq, attempt=attempt,
                                      rtt=round(measured, 6) if attempt == 0 else None,
+                                     srtt=round(srtt, 6) if srtt is not None else None,
+                                     rttvar=round(rttvar, 6) if rttvar is not None else None,
                                      rto=round(base_rto, 6))
                         return
                     stats["stale_acks"] += 1
-                    events.write("stale_ack", expected_block=packet.block,
-                                 got_kind=ack.kind, got_block=ack.block, attempt=attempt)
+                    attempt_stale += 1
+                    is_late = (ack.kind == ACK and ack.session == session
+                               and ack.payload == b"" and ack.block < packet.block)
+                    matched_timeout = bool(is_late and ack.block in timed_out_blocks)
+                    if matched_timeout:
+                        stats["late_acks"] += 1
+                        spurious_blocks.add(ack.block)
+                    events.write("stale_ack", block=packet.block, expected_block=packet.block,
+                                 got_kind=ack.kind, got_block=ack.block,
+                                 got_session_match=(ack.session == session),
+                                 late_ack=is_late, matched_timeout=matched_timeout,
+                                 attempt=attempt)
             finally:
                 stats["ack_wait_seconds"] += time.perf_counter() - last_send
             stats["timeouts"] += 1
-            events.write("timeout", block=packet.block, attempt=attempt, rto=round(attempt_rto, 6))
+            timed_out_blocks.add(packet.block)
+            if attempt_invalid > 0:
+                hint = "invalid_ack_received"
+                stats["timeouts_with_invalid_ack"] += 1
+            elif attempt_stale > 0:
+                hint = "stale_ack_received"
+                stats["timeouts_with_stale_ack"] += 1
+            elif attempt_icmp > 0:
+                hint = "icmp_unreachable"
+            else:
+                # 超时只表示在 RTO 截止前未收到匹配 ACK，不直接等同于报文丢失。
+                hint = "no_reply_before_rto"
+            events.write("timeout", block=packet.block, expected_block=packet.block,
+                         attempt=attempt, rto=round(attempt_rto, 6),
+                         attempt_invalid_acks=attempt_invalid,
+                         attempt_stale_acks=attempt_stale,
+                         attempt_icmp_unreachable=attempt_icmp,
+                         hint=hint)
         raise TimeoutError(f"块 {packet.block} 在 {retries} 次重传后仍未获得确认")
 
     try:
@@ -141,11 +181,17 @@ def send_file(source, destination, *, rto=0.5, retries=20, block_size=1024,
     finally:
         stats["elapsed_seconds"] = time.perf_counter() - started
         stats["final_rto_seconds"] = base_rto
+        stats["spurious_timeout_blocks"] = len(spurious_blocks)
         if rtt_list:
-            stats["rtt_samples"] = len(rtt_list)
-            stats["rtt_min_seconds"] = min(rtt_list)
-            stats["rtt_mean_seconds"] = sum(rtt_list) / len(rtt_list)
-            stats["rtt_max_seconds"] = max(rtt_list)
+            ordered = sorted(rtt_list)
+            n = len(ordered)
+            stats["rtt_samples"] = n
+            stats["rtt_min_seconds"] = ordered[0]
+            stats["rtt_mean_seconds"] = sum(ordered) / n
+            stats["rtt_max_seconds"] = ordered[-1]
+            stats["rtt_p50_seconds"] = ordered[math.ceil(0.50 * n) - 1]
+            stats["rtt_p95_seconds"] = ordered[math.ceil(0.95 * n) - 1]
+            stats["rtt_p99_seconds"] = ordered[math.ceil(0.99 * n) - 1]
         events.write("result", **stats)
         events.close()
         sock.close()

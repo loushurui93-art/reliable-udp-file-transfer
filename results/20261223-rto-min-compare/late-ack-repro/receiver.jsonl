@@ -1,0 +1,17 @@
+{"time": 51641.7593535, "event": "start", "session": 17688913961800439849, "linger": 2.55, "size": 4096, "block_size": 1024, "rto": 0.05, "retries": 10}
+{"time": 51641.7594422, "event": "ack", "block": 0, "seq": 0}
+{"time": 51641.7602841, "event": "write", "block": 1, "bytes": 1024}
+{"time": 51641.7603349, "event": "ack", "block": 1, "seq": 1}
+{"time": 51641.8181302, "event": "duplicate", "kind": 2, "block": 1}
+{"time": 51641.8182012, "event": "ack", "block": 1, "seq": 1}
+{"time": 51641.8803373, "event": "write", "block": 2, "bytes": 1024}
+{"time": 51641.8805094, "event": "ack", "block": 2, "seq": 0}
+{"time": 51641.8817476, "event": "write", "block": 3, "bytes": 1024}
+{"time": 51641.8817875, "event": "ack", "block": 3, "seq": 1}
+{"time": 51641.8839428, "event": "write", "block": 4, "bytes": 1024}
+{"time": 51641.884102, "event": "ack", "block": 4, "seq": 0}
+{"time": 51641.8885726, "event": "complete", "md5": "c3b78bb675c901dfa176474e22b22335"}
+{"time": 51641.8886701, "event": "ack", "block": 5, "seq": 1}
+{"time": 51641.9694427, "event": "duplicate", "kind": 2, "block": 2}
+{"time": 51641.9696152, "event": "ack", "block": 2, "seq": 0}
+{"time": 51642.0671452, "event": "result", "success": true, "received_bytes": 4096, "written_blocks": 4, "duplicates": 2, "duplicate_start": 0, "duplicate_data": 2, "duplicate_fin": 0, "invalid_packets": 0, "rejected_packets": 0, "ack_bytes": 192, "received_md5": "c3b78bb675c901dfa176474e22b22335", "linger_seconds": 2.55, "error": ""}

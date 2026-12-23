@@ -6,7 +6,7 @@
 
 本项目在真实 UDP socket 上实现停等可靠文件传输。发送端、双向弱网代理、接收端可以独立启动，也可以由实验脚本自动启动。提供裸 UDP 对照、自动测试、逐轮原始数据和 SVG 图表。代码只用 Python 标准库，不需要 pip 安装依赖。
 
-[报告要求逐项复核](docs/报告要求复核.md) · [正式项目报告(PDF)](docs/项目报告_弱网可靠文件传输工具.pdf) · [答辩PPT](docs/答辩汇报_弱网可靠文件传输.pptx) · [答辩演讲稿](docs/答辩演讲稿.md) · [v2升级改进详尽说明](docs/升级改进说明_v2.md) · [真实Wi-Fi汇总](results/20261222-wifi-real/summary.md)
+[报告要求逐项复核](docs/报告要求复核.md) · [正式项目报告(PDF)](docs/项目报告_弱网可靠文件传输工具.pdf) · [答辩PPT](docs/答辩汇报_弱网可靠文件传输.pptx) · [答辩演讲稿](docs/答辩演讲稿.md) · [v2升级改进详尽说明](docs/升级改进说明_v2.md) · [发送端与RTO对照](docs/发送端与RTO对照验证.md) · [接收端可靠性验证](docs/接收端可靠性验证.md) · [弱网代理验证](docs/弱网代理验证.md) · [真实Wi-Fi汇总](results/20261222-wifi-real/summary.md)
 
 接手整个项目请先阅读[项目交接文档](项目交接文档.md)与[v2升级改进详尽说明](docs/升级改进说明_v2.md)，其中汇总了项目目标、代码结构、v2 改进原理、新实测数据与四位成员分工要点。
 
@@ -50,7 +50,7 @@ git commit -m "说明这次修改了什么"
 git log --oneline
 ```
 
-Git 保存源码、VS Code 配置、说明文档，以及 `results/20261009-full/`、`results/20261009-review/`、`results/20261210-full-v2/`、`results/20261210-rto-compare/` 与 `results/20261210-boundary/` 五批实验记录。`.venv`、Python 缓存、临时文件、一键演示输出和后续新实验目录已加入忽略规则。
+Git 保存源码、VS Code 配置、说明文档、GitHub Actions CI（`.github/workflows/ci.yml`），以及 `results/20261009-full/`、`results/20261009-review/`、`results/20261210-full-v2/`、`results/20261210-rto-compare/`、`results/20261210-boundary/`、`results/20261222-wifi-real/`、`results/20261222-burst-compare/`、`results/20261223-rto-min-compare/` 与 `results/20261223-window-compare/` 九批实验记录。`.venv`、Python 缓存、临时文件、一键演示输出和后续新实验目录已加入忽略规则。
 
 如果要把一批后续实验数据纳入版本记录，先检查数据内容，再按需显式加入：
 
@@ -123,6 +123,18 @@ python experiment.py --suite rto --repeats 3 --size 65536
 # 文件边界、512B/1024B 分块利用率与极限失败实验
 python experiment.py --suite boundary --repeats 3
 
+# 独立丢包 vs Gilbert-Elliott 突发丢包等均值对照（10%/20%/30%）
+python experiment.py --suite burst --repeats 5 --size 65536 --rto 0.5
+
+# 固定 500ms vs 自适应 min_rto (50/100/150/200ms) 对照
+python experiment.py --suite rto-min --repeats 3 --size 65536
+
+# 可选 P2 扩展：停等 vs 独立选择重传滑动窗口 (W=1/4/8)
+python experiment.py --suite window --repeats 3 --size 65536 --rto 0.5
+
+# 可选 P2 工具：本地 JSONL 事件回放与实时监控（零第三方依赖）
+python tools/visualize.py --root results --port 8765
+
 # 单独指定自适应 RTO 与自定义分块大小
 python sender.py example.txt --to 127.0.0.1:9001 --adaptive-rto --block-size 512
 
@@ -154,12 +166,15 @@ python experiment.py --suite full --out results/my-full-run
 
 ## 结果在哪里
 
-最新 **v2 三批归档实验（共 254 轮）** 位于：
+最新 **v2/Issue #3 六批归档实验（共 491 轮本机模拟 + 25 轮真实 5 GHz Wi-Fi）** 位于：
 
 - `results/20261210-full-v2/`：v2 完整 11 条件矩阵（110 轮，修复 Windows 定时精度过冲后重跑），见[结果汇总](results/20261210-full-v2/summary.md)。
 - `results/20261210-rto-compare/`：4 种 RTO 策略对照（72 轮：`rto_100ms` / `rto_500ms` / `rto_1000ms` / `adaptive_rto`），见[结果汇总](results/20261210-rto-compare/summary.md)。
 - `results/20261210-boundary/`：文件大小边界、`512B/1024B` 分块利用率与极限失败实验（72 轮），见[结果汇总](results/20261210-boundary/summary.md)。
-- `results/20261222-wifi-real/`：**真实双机 5 GHz 校园 Wi-Fi 实测**（25 轮有效 + 独立留存 `04-troubleshooting-tun-no-echo/` 跨子网 TUN 排障记录），见[真机汇总](results/20261222-wifi-real/summary.md)。
+- `results/20261222-burst-compare/`：独立丢包 vs Gilbert–Elliott 突发丢包等均值对照（60 轮），见[结果汇总](results/20261222-burst-compare/summary.md)。
+- `results/20261223-rto-min-compare/`：固定 500ms vs 自适应 `min_rto`（50/100/150/200ms）对照（105 轮，含 `late-ack-repro/` 零丢包迟到 ACK 日志），见[结果汇总](results/20261223-rto-min-compare/summary.md)。
+- `results/20261223-window-compare/`：停等 vs 独立滑动窗口 W=1/4/8 对照（72 轮），见[结果汇总](results/20261223-window-compare/summary.md)。
+- `results/20261222-wifi-real/`：**真实双机 5 GHz 校园 Wi-Fi 实测**（25 轮有效 + 两端脱敏 `share.csv` + 独立留存 `04-troubleshooting-tun-no-echo/` 跨子网 TUN 排障记录），见[真机汇总](results/20261222-wifi-real/summary.md)。
 
 历史基线数据独立保留、不与 v2 混合求均值：`results/20261009-full/`（[汇总](results/20261009-full/summary.md)）和 `results/20261009-review/`（[汇总](results/20261009-review/summary.md)）。
 
@@ -187,11 +202,12 @@ python summarize.py results/20261210-full-v2
 | `protocol.py`、`sender.py` | 报文、校验和、发送端停等、Karn 采样与自适应 RTO | 李锦业 |
 | `receiver.py`、`tftp.py` | 顺序写入、重复确认、终态联动、最终校验与可选 RFC 1350 TFTP 扩展 | 廖士文 |
 | `channel.py`、`lan.py` | 双向故障注入、定时精度优化、双机工具与 UDP 预检诊断 | 孟柏含 |
-| `raw_udp.py`、`experiment.py`、`summarize.py`、`demo.py` | 裸 UDP 对照、批量实验、指标/口径修正、图表与现场演示 | 娄书睿 |
-| `tests/test_*.py`（5 个文件、42 项） | 协议、传输、统计口径、双机预检、TFTP 与 CLI 独立进程测试 | 全组交叉检查 |
+| `raw_udp.py`、`experiment.py`、`summarize.py`、`demo.py`、`tools/visualize.py` | 裸 UDP 对照、批量实验、指标/口径修正、图表、现场演示与 JSONL 可视化 | 娄书睿 |
+| `sliding_window.py`、`tools/benchmark_channel.py`、`.github/workflows/ci.yml` | 可选滑动窗口（W=1/4/8）、代理等待基准测试与 GitHub Actions CI | 扩展验证 |
+| `tests/test_*.py`（9 个文件、69 项） | 协议、发送诊断、接收去重、弱网代理、滑动窗口、可视化、统计口径、双机预检、TFTP 与 CLI 独立进程测试 | 全组交叉检查 |
 
 注：上述分工对应本组模块职责与答辩准备范围，最终报告须结合各成员实际提交、复现与修改记录填写。
 
 ## 当前范围
 
-已实现必做的停等可靠传输（含可选 RFC 6298 自适应 RTO + 指数退避 + Karn 采样）、双向弱网模拟（消除 Windows 15.6 ms 时钟滴答过冲）、裸 UDP 对照、自动测试（42 项通过，见 `v2-test-results.txt`）、吞吐/开销统计（未完整交付轮次留空、整组显示 `—`），并增加可信局域网内的双机对照与 UDP 预检诊断入口（支持 `--require-probe` 严格模式），以及可选扩展 RFC 1350 TFTP 模块（`tftp.py`）。未实现滑动窗口、GUI、断点续传和加密。本程序面向课程实验，不提供身份认证、多用户并发或公网拥塞控制。
+已实现必做的停等可靠传输（含可选 RFC 6298 自适应 RTO + 指数退避 + Karn 采样 + 超时按块关联诊断）、双向弱网模拟（支持 Gilbert–Elliott 突发丢包、分向乱序统计与短时等待 CPU 优化）、裸 UDP 对照、自动测试（69 项通过，见 `v2-test-results.txt`）、GitHub Actions CI（Ubuntu/Windows）、吞吐/开销/RTT 分位统计，以及可信局域网双机工具（`双机答辩-发送端.cmd`、`--alternate-rto`、脱敏 `share.csv`）。可选 P2 扩展均已完成：RFC 1350 TFTP 模块（`tftp.py`）、独立选择重传滑动窗口模块（`sliding_window.py`）与零依赖本地 JSONL 可视化工具（`tools/visualize.py`）。未实现断点续传和加密。本程序面向课程实验，不提供身份认证、多用户并发或公网拥塞控制。

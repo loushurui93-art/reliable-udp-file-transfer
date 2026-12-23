@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1019" viewBox="0 0 1120 1019">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,Microsoft YaHei,sans-serif" fill="#172033">
+<text x="20" y="30" font-size="20">成功传输有效吞吐（Goodput）</text>
+<rect x="425" y="15" width="14" height="14" fill="#2868a9"/>
+<text x="445" y="28" font-size="13">固定 500ms</text>
+<rect x="560" y="15" width="14" height="14" fill="#2e8b57"/>
+<text x="580" y="28" font-size="13">自适应 min50ms</text>
+<rect x="695" y="15" width="14" height="14" fill="#008080"/>
+<text x="715" y="28" font-size="13">自适应 min100ms</text>
+<rect x="830" y="15" width="14" height="14" fill="#cc7137"/>
+<text x="850" y="28" font-size="13">自适应 min150ms</text>
+<rect x="965" y="15" width="14" height="14" fill="#7b4ea3"/>
+<text x="985" y="28" font-size="13">自适应 min200ms</text>
+<path d="M210.0 60 V984" stroke="#e1e5ea"/>
+<text x="210.0" y="55" text-anchor="middle" font-size="11">0.00</text>
+<path d="M390.0 60 V984" stroke="#e1e5ea"/>
+<text x="390.0" y="55" text-anchor="middle" font-size="11">167.12</text>
+<path d="M570.0 60 V984" stroke="#e1e5ea"/>
+<text x="570.0" y="55" text-anchor="middle" font-size="11">334.25</text>
+<path d="M750.0 60 V984" stroke="#e1e5ea"/>
+<text x="750.0" y="55" text-anchor="middle" font-size="11">501.37</text>
+<path d="M930.0 60 V984" stroke="#e1e5ea"/>
+<text x="930.0" y="55" text-anchor="middle" font-size="11">668.50</text>
+<text x="195" y="93" text-anchor="end" font-size="13">baseline</text>
+<rect x="210" y="73" width="715.93" height="17" fill="#2868a9"/>
+<text x="932.93" y="86" font-size="11">664.717</text>
+<rect x="210" y="95" width="708.45" height="17" fill="#2e8b57"/>
+<text x="925.45" y="108" font-size="11">657.773</text>
+<rect x="210" y="117" width="714.43" height="17" fill="#008080"/>
+<text x="931.43" y="130" font-size="11">663.325</text>
+<rect x="210" y="139" width="720.00" height="17" fill="#cc7137"/>
+<text x="937.00" y="152" font-size="11">668.499</text>
+<rect x="210" y="161" width="708.15" height="17" fill="#7b4ea3"/>
+<text x="925.15" y="174" font-size="11">657.492</text>
+<text x="195" y="225" text-anchor="end" font-size="13">data_loss_10</text>
+<rect x="210" y="205" width="30.10" height="17" fill="#2868a9"/>
+<text x="247.10" y="218" font-size="11">27.948</text>
+<rect x="210" y="227" width="191.64" height="17" fill="#2e8b57"/>
+<text x="408.64" y="240" font-size="11">177.929</text>
+<rect x="210" y="249" width="115.50" height="17" fill="#008080"/>
+<text x="332.50" y="262" font-size="11">107.236</text>
+<rect x="210" y="271" width="83.45" height="17" fill="#cc7137"/>
+<text x="300.45" y="284" font-size="11">77.478</text>
+<rect x="210" y="293" width="64.85" height="17" fill="#7b4ea3"/>
+<text x="281.85" y="306" font-size="11">60.211</text>
+<text x="195" y="357" text-anchor="end" font-size="13">data_loss_30</text>
+<rect x="210" y="337" width="6.86" height="17" fill="#2868a9"/>
+<text x="223.86" y="350" font-size="11">6.370</text>
+<rect x="210" y="359" width="29.95" height="17" fill="#2e8b57"/>
+<text x="246.95" y="372" font-size="11">27.806</text>
+<rect x="210" y="381" width="16.52" height="17" fill="#008080"/>
+<text x="233.52" y="394" font-size="11">15.342</text>
+<rect x="210" y="403" width="11.39" height="17" fill="#cc7137"/>
+<text x="228.39" y="416" font-size="11">10.575</text>
+<rect x="210" y="425" width="8.77" height="17" fill="#7b4ea3"/>
+<text x="225.77" y="438" font-size="11">8.140</text>
+<text x="195" y="489" text-anchor="end" font-size="13">burst_loss_20</text>
+<rect x="210" y="469" width="15.84" height="17" fill="#2868a9"/>
+<text x="232.84" y="482" font-size="11">14.708</text>
+<rect x="210" y="491" width="73.98" height="17" fill="#2e8b57"/>
+<text x="290.98" y="504" font-size="11">68.686</text>
+<rect x="210" y="513" width="42.90" height="17" fill="#008080"/>
+<text x="259.90" y="526" font-size="11">39.834</text>
+<rect x="210" y="535" width="28.78" height="17" fill="#cc7137"/>
+<text x="245.78" y="548" font-size="11">26.726</text>
+<rect x="210" y="557" width="22.32" height="17" fill="#7b4ea3"/>
+<text x="239.32" y="570" font-size="11">20.719</text>
+<text x="195" y="621" text-anchor="end" font-size="13">delay_50ms</text>
+<rect x="210" y="601" width="10.27" height="17" fill="#2868a9"/>
+<text x="227.27" y="614" font-size="11">9.537</text>
+<rect x="210" y="623" width="10.29" height="17" fill="#2e8b57"/>
+<text x="227.29" y="636" font-size="11">9.550</text>
+<rect x="210" y="645" width="10.30" height="17" fill="#008080"/>
+<text x="227.30" y="658" font-size="11">9.559</text>
+<rect x="210" y="667" width="10.29" height="17" fill="#cc7137"/>
+<text x="227.29" y="680" font-size="11">9.556</text>
+<rect x="210" y="689" width="10.27" height="17" fill="#7b4ea3"/>
+<text x="227.27" y="702" font-size="11">9.532</text>
+<text x="195" y="753" text-anchor="end" font-size="13">reorder</text>
+<rect x="210" y="733" width="7.29" height="17" fill="#2868a9"/>
+<text x="224.29" y="746" font-size="11">6.765</text>
+<rect x="210" y="755" width="9.37" height="17" fill="#2e8b57"/>
+<text x="226.37" y="768" font-size="11">8.699</text>
+<rect x="210" y="777" width="9.46" height="17" fill="#008080"/>
+<text x="226.46" y="790" font-size="11">8.782</text>
+<rect x="210" y="799" width="9.58" height="17" fill="#cc7137"/>
+<text x="226.58" y="812" font-size="11">8.898</text>
+<rect x="210" y="821" width="8.04" height="17" fill="#7b4ea3"/>
+<text x="225.04" y="834" font-size="11">7.464</text>
+<text x="195" y="885" text-anchor="end" font-size="13">combined</text>
+<rect x="210" y="865" width="2.70" height="17" fill="#2868a9"/>
+<text x="219.70" y="878" font-size="11">2.503</text>
+<rect x="210" y="887" width="1.91" height="17" fill="#2e8b57"/>
+<text x="218.91" y="900" font-size="11">1.769</text>
+<rect x="210" y="909" width="1.81" height="17" fill="#008080"/>
+<text x="218.81" y="922" font-size="11">1.684</text>
+<rect x="210" y="931" width="1.82" height="17" fill="#cc7137"/>
+<text x="218.82" y="944" font-size="11">1.687</text>
+<rect x="210" y="953" width="1.40" height="17" fill="#7b4ea3"/>
+<text x="218.40" y="966" font-size="11">1.296</text>
+<text x="210" y="1009" font-size="12">KiB/s；仅统计文件完整且流程成功的轮次，未成功组记为 0</text></g></svg>

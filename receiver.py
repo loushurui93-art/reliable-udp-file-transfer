@@ -29,7 +29,9 @@ class Receiver:
         self.events = EventLog(log)
         self.idle_timeout = idle_timeout
         self.stats = dict(success=False, received_bytes=0, written_blocks=0, duplicates=0,
-                          invalid_packets=0, rejected_packets=0, ack_bytes=0, error="")
+                          duplicate_start=0, duplicate_data=0, duplicate_fin=0,
+                          invalid_packets=0, rejected_packets=0, ack_bytes=0,
+                          received_md5="", linger_seconds=0.0, error="")
         self.session = None
         self.peer = None
         self.expected = 1
@@ -92,7 +94,8 @@ class Receiver:
                 self.linger = min(120.0, max(rto, metadata["max_rto"]) * (retries + 1) + 2)
             else:
                 self.linger = rto * (retries + 1) + 2
-            self.events.write("start", session=self.session, **metadata)
+            self.stats["linger_seconds"] = round(self.linger, 6)
+            self.events.write("start", session=self.session, linger=round(self.linger, 6), **metadata)
             self.ack(packet)
             return
         if packet.session != self.session or peer != self.peer:
@@ -100,11 +103,14 @@ class Receiver:
             return
         if packet.kind == START and packet.block == 0:
             self.stats["duplicates"] += 1
+            self.stats["duplicate_start"] += 1
+            self.events.write("duplicate", kind=START, block=packet.block)
             self.ack(packet)
         elif packet.kind == DATA:
             if 1 <= packet.block < self.expected:
                 self.stats["duplicates"] += 1
-                self.events.write("duplicate", block=packet.block)
+                self.stats["duplicate_data"] += 1
+                self.events.write("duplicate", kind=DATA, block=packet.block)
                 self.ack(packet)
             elif packet.block == self.expected and not self.stats["success"]:
                 needed = min(self.metadata["block_size"],
@@ -125,7 +131,11 @@ class Receiver:
             if self.stats["success"]:
                 if packet.payload == self.digest.hexdigest().encode():
                     self.stats["duplicates"] += 1
+                    self.stats["duplicate_fin"] += 1
+                    self.events.write("duplicate", kind=FIN, block=packet.block)
                     self.ack(packet)
+                else:
+                    self.reject("duplicate_fin_md5_mismatch", packet.kind, packet.block)
                 return
             if (self.stats["received_bytes"] == self.metadata["size"]
                     and packet.payload == self.digest.hexdigest().encode()):
@@ -133,12 +143,17 @@ class Receiver:
                 self.file.close()
                 os.replace(self.partial, self.output)
                 self.stats["success"] = True
+                self.stats["received_md5"] = self.digest.hexdigest()
+                self.stats["error"] = ""
                 self.completed_at = time.perf_counter()
                 self.events.write("complete", md5=self.digest.hexdigest())
                 self.ack(packet)
             else:
+                self.stats["error"] = "FIN 长度或 MD5 校验失败"
                 self.reject("fin_integrity_failed", packet.kind, packet.block)
-                self.events.write("integrity_failed")
+                self.events.write("integrity_failed", expected_size=self.metadata["size"],
+                                  received_bytes=self.stats["received_bytes"],
+                                  computed_md5=self.digest.hexdigest())
         else:
             self.reject("unexpected_packet", packet.kind, packet.block)
 
